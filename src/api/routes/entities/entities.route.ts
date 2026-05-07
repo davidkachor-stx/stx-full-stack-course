@@ -1,7 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { CreateEntityReqSchema } from '../schemas/CreateEntityReqSchema';
-import { GetEntityByIdRespSchema } from '../schemas/GetEntityByIdRespSchema';
+import { CreateEntityReqSchema } from '../schemas/entities/CreateEntityReqSchema';
+import { GetEntityByIdRespSchema } from '../schemas/entities/GetEntityByIdRespSchema';
 import { createEntity } from 'src/controllers/entity/create-entity';
 
 const routes: FastifyPluginAsync = async function (f) {
