@@ -8,3 +8,19 @@ export const entityTable = pgTable('entities', {
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
 });
+
+export const postsTable = pgTable('posts', {
+  id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
+  title: varchar({ length: 255 }).notNull(),
+  description: varchar({ length: 255 }).notNull(),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+});
+
+export const postCommentsTable = pgTable('post_comments', {
+  id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
+  postId: uuid('post_id').references(() => postsTable.id),
+  text: varchar({ length: 300 }).notNull(),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+});
