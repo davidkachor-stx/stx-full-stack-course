@@ -30,8 +30,14 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       return list[0] ?? null;
     },
 
-    async updatePost(post) {
-      return post;
+    async updatePost(id, data) {
+      const updatedPost = await db
+        .update(postsTable)
+        .set(data)
+        .where(eq(postsTable.id, id))
+        .returning();
+
+      return updatedPost[0] ?? null;
     }
   };
 }

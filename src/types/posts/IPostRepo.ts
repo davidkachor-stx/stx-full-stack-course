@@ -8,5 +8,5 @@ export interface IPostRepo {
     maxDate?: Date
   }): Promise<PostShortModel[]>;
   getPostById(id: PostModel['id']): Promise<PostModel | null>;
-  updatePost(post: PostModel): Promise<PostModel | null>;
+  updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
 }
