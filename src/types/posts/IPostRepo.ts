@@ -1,4 +1,4 @@
-import { PostModel, PostInsertModel, PostShortModel } from './Post';
+import { PostModel, PostInsertModel, PostShortModel, PostWithCommentsModel } from './Post';
 
 export interface IPostRepo {
   createPost(post: PostInsertModel): Promise<PostModel>;
@@ -7,6 +7,6 @@ export interface IPostRepo {
     minDate?: Date
     maxDate?: Date
   }): Promise<PostShortModel[]>;
-  getPostById(id: PostModel['id']): Promise<PostModel | null>;
-  updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
+  getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | undefined>;
+  updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | undefined>;
 }

@@ -1,7 +1,8 @@
 import { and, eq, gte, lte } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { postsTable } from 'src/services/drizzle/schema';
+import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
+import { PostWithCommentsModel } from 'src/types/posts/Post';
 
 export function getPostsRepo(db: NodePgDatabase): IPostRepo {
   return {
@@ -26,8 +27,27 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     },
 
     async getPostById(id) {
-      const list = await db.select().from(postsTable).where(eq(postsTable.id, id));
-      return list[0] ?? null;
+      const list = await db.select()
+        .from(postsTable)
+        .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
+        .where(eq(postsTable.id, id));
+
+      const result = list.reduce((acc, curr) => {
+        const postId = curr.posts.id;
+
+        acc[postId] ??= {
+          ...curr.posts,
+          comments: []
+        };
+
+        if (curr.post_comments) {
+          acc[postId].comments.push(curr.post_comments);
+        }
+
+        return acc;
+      }, {} as Record<string, PostWithCommentsModel>);
+
+      return result[id] ?? null;
     },
 
     async updatePost(id, data) {

@@ -6,6 +6,7 @@ import { GetSinglePostResSchema } from '../../schemas/posts/GetSinglePostResSche
 import { HttpError } from 'src/api/errors/HttpError';
 import { updatePost } from 'src/controllers/posts/update-post';
 import { PatchPostReqSchema } from '../../schemas/posts/PatchPostReqSchema';
+import { GetSinglePostWithCommentsSchema } from '../../schemas/posts/GetSinglePostWithCommentsSchema';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();  
@@ -13,7 +14,7 @@ const routes: FastifyPluginAsync = async function (f) {
   fastify.get('/', {
     schema: {
       response: {
-        200: GetSinglePostResSchema
+        200: GetSinglePostWithCommentsSchema
       },
       params: z.object({
         postId: z.string().uuid()
