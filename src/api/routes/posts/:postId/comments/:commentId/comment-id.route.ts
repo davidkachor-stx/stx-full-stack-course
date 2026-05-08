@@ -1,0 +1,36 @@
+import { FastifyPluginAsync } from 'fastify';
+import { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { z } from 'zod';
+import { GetSinglePostCommentResSchema } from '../../../../schemas/post-comments/GetSinglePostCommentResSchema';
+import { PatchPostCommentReqSchema } from '../../../../schemas/post-comments/PatchPostCommentReqSchema';
+import { updateComment } from 'src/controllers/post-comments/update-comment';
+import { HttpError } from 'src/api/errors/HttpError';
+
+const routes: FastifyPluginAsync = async function (f) {
+  const fastify = f.withTypeProvider<ZodTypeProvider>();
+
+  fastify.patch('/', {
+    schema: {
+      response: {
+        200: GetSinglePostCommentResSchema
+      },
+      params: z.object({
+        postId: z.string().uuid(),
+        commentId: z.string().uuid()
+      }),
+      body: PatchPostCommentReqSchema
+    }
+  }, async req => {
+    const comment = await updateComment({
+      postCommentsRepo: fastify.repos.postCommentsRepo,
+      id: req.params.commentId,
+      updateModel: req.body
+    });
+    if (!comment) {
+      throw new HttpError(404, 'Comment not found');
+    }
+    return comment;
+  });
+};
+
+export default routes;
