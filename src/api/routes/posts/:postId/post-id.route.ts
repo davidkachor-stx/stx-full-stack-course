@@ -3,13 +3,12 @@ import { getPostById } from 'src/controllers/posts/get-post-by-id';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { GetSinglePostResSchema } from '../../schemas/posts/GetSinglePostResSchema';
-import { HttpError } from 'src/api/errors/HttpError';
 import { updatePost } from 'src/controllers/posts/update-post';
 import { PatchPostReqSchema } from '../../schemas/posts/PatchPostReqSchema';
 import { GetSinglePostWithCommentsSchema } from '../../schemas/posts/GetSinglePostWithCommentsSchema';
 
 const routes: FastifyPluginAsync = async function (f) {
-  const fastify = f.withTypeProvider<ZodTypeProvider>();  
+  const fastify = f.withTypeProvider<ZodTypeProvider>();
 
   fastify.get('/', {
     schema: {
@@ -25,9 +24,6 @@ const routes: FastifyPluginAsync = async function (f) {
       postsRepo: fastify.repos.postsRepo,
       postId: req.params.postId
     });
-    if (!post) {
-      throw new HttpError(404, 'Post not found');
-    }
     return post;
   });
 
@@ -47,9 +43,6 @@ const routes: FastifyPluginAsync = async function (f) {
       id: req.params.postId,
       updateModel: req.body
     });
-    if (!post) {
-      throw new HttpError(404, 'Post not found');
-    }
     return post;
   });
 };

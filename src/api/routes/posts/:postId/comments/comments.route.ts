@@ -6,7 +6,6 @@ import { InsertPostCommentReqSchema } from '../../../schemas/post-comments/Inser
 import { createComment } from 'src/controllers/post-comments/create-comment';
 import { getCommentsByPostId } from 'src/controllers/post-comments/get-comments-by-post-id';
 import { getPostById } from 'src/controllers/posts/get-post-by-id';
-import { HttpError } from 'src/api/errors/HttpError';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();
@@ -39,13 +38,10 @@ const routes: FastifyPluginAsync = async function (f) {
       body: InsertPostCommentReqSchema
     }
   }, async req => {
-    const post = await getPostById({
+    await getPostById({
       postsRepo: fastify.repos.postsRepo,
       postId: req.params.postId
     });
-    if (!post) {
-      throw new HttpError(404, 'Post not found');
-    }
     const comment = await createComment({
       postCommentsRepo: fastify.repos.postCommentsRepo,
       insertModel: {
