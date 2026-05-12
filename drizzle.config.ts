@@ -7,11 +7,7 @@ export default defineConfig({
   dialect: 'postgresql',
   casing: 'snake_case',
   dbCredentials: {
-    host: process.env.PGHOST!,
-    port: parseInt(process.env.PGPORT!),
-    password: process.env.PGPASSWORD!,
-    user: process.env.PGUSERNAME!,
-    database: process.env.PGDATABASE!,
+    url: process.env.DATABASE_URL!,
     ssl: false
   }
 });
