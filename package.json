@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "local": "nodemon -r tsconfig-paths/register src/api/api.ts",
-    "local:env": "docker compose -f docker-compose.local.yml up",
+    "local:supabase:start": "npx supabase start",
+    "local:supabase:stop": "npx supabase stop",
     "build": "rm -R -f dist && tsc -p tsconfig.build.json",
     "production": "TS_NODE_BASEURL=dist node -r tsconfig-paths/register dist/src/api/api.js",
     "lint": "eslint .",
