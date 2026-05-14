@@ -7,6 +7,6 @@ export interface IPostRepo {
     minDate?: Date
     maxDate?: Date
   }): Promise<PostShortModel[]>;
-  getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | undefined>;
-  updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | undefined>;
+  getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | null>;
+  updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
 }
