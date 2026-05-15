@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, lte } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -24,8 +24,15 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
 
       const getTotalQuery = db.select({ total: count() }).from(postsTable);
 
-      const getPostsQuery = db.select()
+      const getPostsQuery = db.select({
+        id: postsTable.id,
+        title: postsTable.title,
+        description: postsTable.description,
+        commentsCount: count(postCommentsTable.id)
+      })
         .from(postsTable)
+        .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
+        .groupBy(postsTable.id)
         .orderBy(desc(postsTable.createdAt))
         .limit(limit)
         .offset(offset);
@@ -42,17 +49,6 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         totalPages,
         page
       };
-    },
-
-    async getPostsShortList(params = {}) {
-      const list = await db.select({
-        id: postsTable.id,
-        title: postsTable.title
-      }).from(postsTable).where(and(
-        params.minDate ? gte(postsTable.createdAt, params.minDate) : undefined,
-        params.maxDate ? lte(postsTable.createdAt, params.maxDate) : undefined
-      ));
-      return list.map(post => PostShortSchema.parse(post));
     },
 
     async getPostById(id) {
