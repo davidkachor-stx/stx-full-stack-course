@@ -13,7 +13,8 @@
     "lint:fix": "eslint --fix .",
     "db:migration:run": "npx drizzle-kit migrate",
     "db:migration:generate": "npx drizzle-kit generate",
-    "db:migration:studio": "npx drizzle-kit studio"
+    "db:migration:studio": "npx drizzle-kit studio",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",

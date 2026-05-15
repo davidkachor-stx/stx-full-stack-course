@@ -1,4 +1,4 @@
-import { and, eq, gte, lte } from 'drizzle-orm';
+import { and, count, desc, eq, gte, lte } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -14,6 +14,34 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     async getPosts() {
       const list = await db.select().from(postsTable);
       return list.map(post => PostSchema.parse(post));
+    },
+
+    async getPostsPaginated({ limit, page }) {
+      if (page < 1) {
+        throw new Error('Page must be greater than 0');
+      }
+      const offset = (page - 1) * limit;
+
+      const getTotalQuery = db.select({ total: count() }).from(postsTable);
+
+      const getPostsQuery = db.select()
+        .from(postsTable)
+        .orderBy(desc(postsTable.createdAt))
+        .limit(limit)
+        .offset(offset);
+
+      const [data, [{ total }]] = await Promise.all([
+        getPostsQuery,
+        getTotalQuery
+      ]);
+
+      const totalPages = Math.ceil(Number(total) / limit);
+        
+      return {
+        data: data.map(post => PostShortSchema.parse(post)),
+        totalPages,
+        page
+      };
     },
 
     async getPostsShortList(params = {}) {

@@ -1,8 +1,9 @@
-import { PostModel, PostInsertModel, PostShortModel, PostWithCommentsModel } from './Post';
+import { PostModel, PostInsertModel, PostShortModel, PostWithCommentsModel, PostPage } from './Post';
 
 export interface IPostRepo {
   createPost(post: PostInsertModel): Promise<PostModel>;
   getPosts(): Promise<PostModel[]>;
+  getPostsPaginated(params: { limit: number; page: number }): Promise<PostPage>;
   getPostsShortList(params?: {
     minDate?: Date
     maxDate?: Date

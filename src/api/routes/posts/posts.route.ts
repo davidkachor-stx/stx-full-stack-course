@@ -1,11 +1,11 @@
 import { FastifyPluginAsync } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { GetPostShortResSchema } from '../schemas/posts/GetPostShortResSchema';
-import { getPostList } from 'src/controllers/posts/get-post-list';
 import { z } from 'zod';
 import { InsertPostReqSchema } from '../schemas/posts/InsertPostReqSchema';
 import { GetSinglePostResSchema } from '../schemas/posts/GetSinglePostResSchema';
 import { createPost } from 'src/controllers/posts/create-post';
+import { getPostListPaginated } from 'src/controllers/posts/get-post-list-paginated';
+import { GetPostsPaginatedResSchema } from '../schemas/posts/GetPostsPaginatedResSchema';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();
@@ -13,18 +13,18 @@ const routes: FastifyPluginAsync = async function (f) {
   fastify.get('/', {
     schema: {
       response: {
-        200: z.array(GetPostShortResSchema)
+        200: GetPostsPaginatedResSchema
       },
       querystring: z.object({
-        minDate: z.date().optional(),
-        maxDate: z.date().optional()
+        limit: z.coerce.number().int().positive(),
+        page: z.coerce.number().int().positive()
       })
     }
   }, async req => {
-    const posts = await getPostList({
+    const posts = await getPostListPaginated({
       postsRepo: fastify.repos.postsRepo,
-      minDate: req.query.minDate,
-      maxDate: req.query.maxDate
+      limit: req.query.limit,
+      page: req.query.page
     });
     return posts;
   });
