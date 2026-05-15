@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from 'drizzle-orm';
+import { asc, count, desc, eq, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -40,7 +40,11 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
         .groupBy(postsTable.id)
         .where(searchFilter)
-        .orderBy(desc(postsTable.createdAt))
+        .orderBy(
+          desc(postsTable.createdAt),
+          asc(postsTable.title),
+          desc(count(postCommentsTable.id))
+        )
         .limit(limit)
         .offset(offset);
 
