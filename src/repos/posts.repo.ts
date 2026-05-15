@@ -1,4 +1,4 @@
-import { count, desc, eq } from 'drizzle-orm';
+import { count, desc, eq, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -16,13 +16,19 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       return list.map(post => PostSchema.parse(post));
     },
 
-    async getPostsPaginated({ limit, page }) {
+    async getPostsPaginated({ limit, page, search }) {
       if (page < 1) {
         throw new Error('Page must be greater than 0');
       }
       const offset = (page - 1) * limit;
 
-      const getTotalQuery = db.select({ total: count() }).from(postsTable);
+      const searchFilter = search
+        ? sql`(${postsTable.title} % ${search}) or (${postsTable.description} % ${search})`
+        : undefined;
+
+      const getTotalQuery = db.select({ total: count() })
+        .from(postsTable)
+        .where(searchFilter);
 
       const getPostsQuery = db.select({
         id: postsTable.id,
@@ -33,6 +39,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .from(postsTable)
         .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
         .groupBy(postsTable.id)
+        .where(searchFilter)
         .orderBy(desc(postsTable.createdAt))
         .limit(limit)
         .offset(offset);

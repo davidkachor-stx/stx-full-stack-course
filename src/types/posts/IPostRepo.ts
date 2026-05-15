@@ -3,7 +3,11 @@ import { PostModel, PostInsertModel, PostWithCommentsModel, PostPage } from './P
 export interface IPostRepo {
   createPost(post: PostInsertModel): Promise<PostModel>;
   getPosts(): Promise<PostModel[]>;
-  getPostsPaginated(params: { limit: number; page: number }): Promise<PostPage>;
+  getPostsPaginated(params: { 
+    limit: number; 
+    page: number,
+    search?: string
+   }): Promise<PostPage>;
   getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | null>;
   updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
 }

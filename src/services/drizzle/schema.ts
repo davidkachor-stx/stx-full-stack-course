@@ -1,4 +1,4 @@
-import { uuid, pgTable, varchar, timestamp } from 'drizzle-orm/pg-core';
+import { uuid, pgTable, varchar, timestamp, index } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const entityTable = pgTable('entities', {
@@ -15,7 +15,14 @@ export const postsTable = pgTable('posts', {
   description: varchar({ length: 255 }).notNull(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
-});
+}, table => [
+  index('posts_title_trgm_idx')
+    .using(
+      'gin', 
+      sql`${table.title} gin_trgm_ops`, 
+      sql`${table.description} gin_trgm_ops`
+    )
+]);
 
 export const postCommentsTable = pgTable('post_comments', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),

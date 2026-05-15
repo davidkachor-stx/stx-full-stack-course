@@ -17,14 +17,16 @@ const routes: FastifyPluginAsync = async function (f) {
       },
       querystring: z.object({
         limit: z.coerce.number().int().positive(),
-        page: z.coerce.number().int().positive()
+        page: z.coerce.number().int().positive(),
+        search: z.string().optional()
       })
     }
   }, async req => {
     const posts = await getPostListPaginated({
       postsRepo: fastify.repos.postsRepo,
       limit: req.query.limit,
-      page: req.query.page
+      page: req.query.page,
+      search: req.query.search
     });
     return posts;
   });

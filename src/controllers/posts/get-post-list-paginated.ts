@@ -4,10 +4,12 @@ export async function getPostListPaginated(params: {
   postsRepo: IPostRepo;
   limit: number;
   page: number;
+  search?: string;
 }) {
   const posts = await params.postsRepo.getPostsPaginated({
     limit: params.limit,
-    page: params.page
+    page: params.page,
+    search: params.search
   });
   return posts;
 }
