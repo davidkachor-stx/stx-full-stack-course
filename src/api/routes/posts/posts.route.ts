@@ -18,7 +18,8 @@ const routes: FastifyPluginAsync = async function (f) {
       querystring: z.object({
         limit: z.coerce.number().int().positive(),
         page: z.coerce.number().int().positive(),
-        search: z.string().optional()
+        search: z.string().optional(),
+        minCommentsCount: z.coerce.number().int().min(0).default(0)
       })
     }
   }, async req => {
@@ -26,7 +27,8 @@ const routes: FastifyPluginAsync = async function (f) {
       postsRepo: fastify.repos.postsRepo,
       limit: req.query.limit,
       page: req.query.page,
-      search: req.query.search
+      search: req.query.search,
+      minCommentsCount: req.query.minCommentsCount
     });
     return posts;
   });

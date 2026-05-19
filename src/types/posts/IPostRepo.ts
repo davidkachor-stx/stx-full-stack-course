@@ -7,6 +7,7 @@ export interface IPostRepo {
     limit: number; 
     page: number,
     search?: string
+    minCommentsCount: number
    }): Promise<PostPage>;
   getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | null>;
   updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;

@@ -1,4 +1,4 @@
-import { asc, count, desc, eq, sql } from 'drizzle-orm';
+import { asc, count, desc, eq, gte, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -16,7 +16,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       return list.map(post => PostSchema.parse(post));
     },
 
-    async getPostsPaginated({ limit, page, search }) {
+    async getPostsPaginated({ limit, page, search, minCommentsCount }) {
       if (page < 1) {
         throw new Error('Page must be greater than 0');
       }
@@ -26,24 +26,38 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         ? sql`(${postsTable.title} % ${search}) or (${postsTable.description} % ${search})`
         : undefined;
 
-      const getTotalQuery = db.select({ total: count() })
-        .from(postsTable)
-        .where(searchFilter);
+      const minCommentsCountFilter = (column: any) => minCommentsCount > 0
+        ? gte(column, minCommentsCount)
+        : undefined;
 
-      const getPostsQuery = db.select({
+      const filteredPostsSubquery = db.select({
         id: postsTable.id,
         title: postsTable.title,
         description: postsTable.description,
-        commentsCount: count(postCommentsTable.id)
+        createdAt: postsTable.createdAt,
+        commentsCount: count(postCommentsTable.id).as('commentsCount')
       })
         .from(postsTable)
         .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
         .groupBy(postsTable.id)
         .where(searchFilter)
+        .having(minCommentsCountFilter(count(postCommentsTable.id)))
+        .as('filtered_posts');
+
+      const getTotalQuery = db.select({ total: count() })
+        .from(filteredPostsSubquery);
+
+      const getPostsQuery = db.select({
+        id: filteredPostsSubquery.id,
+        title: filteredPostsSubquery.title,
+        description: filteredPostsSubquery.description,
+        commentsCount: filteredPostsSubquery.commentsCount
+      })
+        .from(filteredPostsSubquery)
         .orderBy(
-          desc(postsTable.createdAt),
-          asc(postsTable.title),
-          desc(count(postCommentsTable.id))
+          desc(filteredPostsSubquery.createdAt),
+          asc(filteredPostsSubquery.title),
+          desc(filteredPostsSubquery.commentsCount)
         )
         .limit(limit)
         .offset(offset);
