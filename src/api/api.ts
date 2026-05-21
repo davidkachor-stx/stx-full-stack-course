@@ -18,6 +18,7 @@ import routePrinter from './plugins/route-printer.plugin';
 import { setupSwagger } from './plugins/swagger.plugin';
 import { getLoggerOptions } from './plugins/logger.plugin';
 import { getDb, dbHealthCheck } from 'src/services/drizzle/drizzle.service';
+import { getSupabaseClient } from 'src/services/supabase/supabase.service';
 
 async function run() {
   const server = fastify({
@@ -67,6 +68,7 @@ async function run() {
   //   'identityService',
   //   getAWSCognitoService(process.env.AWS_REGION)
   // );
+  server.decorate('supabaseClient', getSupabaseClient());
   server.decorate(
     'db',
     getDb({

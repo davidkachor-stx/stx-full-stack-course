@@ -27,6 +27,7 @@
     "@fastify/swagger": "^9.4.0",
     "@fastify/swagger-ui": "^5.2.1",
     "@sendgrid/mail": "^8.1.4",
+    "@supabase/supabase-js": "^2.106.1",
     "dotenv": "^16.5.0",
     "drizzle-orm": "^0.45.2",
     "drizzle-zod": "^0.8.3",
