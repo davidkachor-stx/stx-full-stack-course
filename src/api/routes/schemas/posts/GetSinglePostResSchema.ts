@@ -6,5 +6,6 @@ export const GetSinglePostResSchema: z.ZodType<PostModel> = z.object({
   title: z.string(),
   description: z.string(),
   createdAt: z.date().nullable(),
-  updatedAt: z.date().nullable()
+  updatedAt: z.date().nullable(),
+  userID: z.string()
 });

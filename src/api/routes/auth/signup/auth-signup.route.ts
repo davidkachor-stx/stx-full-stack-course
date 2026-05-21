@@ -1,0 +1,26 @@
+import { FastifyPluginAsync } from 'fastify';
+import { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { CreateUserProfileReqSchema } from '../../schemas/auth/CreateUserProfileReqSchema';
+import { SignUpResSchema } from '../../schemas/auth/SignUpResSchema';
+import { createUserProfileController } from 'src/controllers/user-profile/create-user-profile';
+
+const routes: FastifyPluginAsync = async function (f) {
+  const fastify = f.withTypeProvider<ZodTypeProvider>();
+
+  fastify.post('/', {
+    schema: {
+      response: {
+        200: SignUpResSchema
+      },
+      body: CreateUserProfileReqSchema
+    }
+  }, async req => {
+    return createUserProfileController({
+      supabaseClient: fastify.supabaseClient,
+      userProfileRepo: fastify.repos.userProfileRepo,
+      payload: req.body
+    });
+  });
+};
+
+export default routes;

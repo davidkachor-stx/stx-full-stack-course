@@ -2,12 +2,14 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { getEntityRepo } from './entity.repo';
 import { getPostsRepo } from './posts.repo';
 import { getPostCommentsRepo } from './post-comments.repo';
+import { getUserProfileRepo } from './user-profile.repo';
 
 export function getRepos(db: NodePgDatabase) {
   return {
     entityRepo: getEntityRepo(db),
     postsRepo: getPostsRepo(db),
-    postCommentsRepo: getPostCommentsRepo(db)
+    postCommentsRepo: getPostCommentsRepo(db),
+    userProfileRepo: getUserProfileRepo(db)
   };
 }
 
