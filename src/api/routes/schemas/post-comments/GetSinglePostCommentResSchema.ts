@@ -7,5 +7,5 @@ export const GetSinglePostCommentResSchema: z.ZodType<PostCommentModel> = z.obje
   text: z.string(),
   createdAt: z.date().nullable(),
   updatedAt: z.date().nullable(),
-  userID: z.string()
+  userID: z.string().nullable()
 });

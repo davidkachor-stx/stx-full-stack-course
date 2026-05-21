@@ -21,13 +21,18 @@ export async function createUserProfileController (params: {
     throw new HttpError(500, 'Failed to sign up');
   }
 
-  const userProfile = await userProfileRepo.createUserProfile({
-    id: session.user.id,
-    ...insert
-  });
+  try {
+    const userProfile = await userProfileRepo.createUserProfile({
+      id: session.user.id,
+      ...insert
+    });
 
-  return {
-    token: session.access_token,
-    user: userProfile
-  };
+    return {
+      token: session.access_token,
+      user: userProfile
+    };
+  } catch (err) {
+    await supabaseClient.auth.admin.deleteUser(session.user.id);
+    throw err;
+  }
 }
