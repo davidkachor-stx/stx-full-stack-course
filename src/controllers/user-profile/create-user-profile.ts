@@ -10,29 +10,49 @@ export async function createUserProfileController (params: {
 }) {
   const { userProfileRepo, payload, supabaseClient } = params;
 
-  const { password, ...insert } = payload;
-
-  const { data: { session } } = await supabaseClient.auth.signUp({
+  const createUserResult = await supabaseClient.auth.admin.createUser({
     email: payload.email,
-    password
+    password: payload.password,
+    user_metadata: {
+      first_name: payload.firstName,
+      last_name: payload.lastName
+    }
   });
 
-  if (!session) {
-    throw new HttpError(500, 'Failed to sign up');
+  if (createUserResult.error) {
+    throw new HttpError(500, 'Failed to sign up', createUserResult.error);
   }
+
+  let user: Awaited<ReturnType<typeof userProfileRepo.createUserProfile>> | null = null;
 
   try {
-    const userProfile = await userProfileRepo.createUserProfile({
-      id: session.user.id,
+  const { password, ...insert } = payload;
+
+    user = await userProfileRepo.createUserProfile({
+      id: createUserResult.data.user.id,
       ...insert
     });
-
-    return {
-      token: session.access_token,
-      user: userProfile
-    };
   } catch (err) {
-    await supabaseClient.auth.admin.deleteUser(session.user.id);
+    await supabaseClient.auth.admin.deleteUser(createUserResult.data.user.id);
     throw err;
   }
+
+  if (!user) {
+    throw new HttpError(500, 'Failed to create user');
+  }
+
+  const signInResult = await supabaseClient.auth.signInWithPassword({
+    email: payload.email,
+    password: payload.password
+  });
+
+  if (signInResult.error) {
+    throw new HttpError(500, 'Failed to sign in', signInResult.error);
+  }
+
+  return {
+    user,
+    accessToken: signInResult.data.session.access_token,
+    refreshToken: signInResult.data.session.refresh_token
+  };
 }
