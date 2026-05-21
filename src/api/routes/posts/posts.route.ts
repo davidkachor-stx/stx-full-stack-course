@@ -43,7 +43,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     const post = await createPost({
       postsRepo: fastify.repos.postsRepo,
-      insertModel: req.body
+      insertModel: { ...req.body, userID: req.user.id }
     });
     return post;
   });

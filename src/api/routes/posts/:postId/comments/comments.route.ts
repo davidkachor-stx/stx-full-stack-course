@@ -46,7 +46,8 @@ const routes: FastifyPluginAsync = async function (f) {
       postCommentsRepo: fastify.repos.postCommentsRepo,
       insertModel: {
         postId: req.params.postId,
-        text: req.body.text
+        text: req.body.text,
+        userID: req.user.id
       }
     });
     return comment;
