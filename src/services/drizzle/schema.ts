@@ -1,6 +1,15 @@
 import { uuid, pgTable, varchar, timestamp, index } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
+export const userProfileTable = pgTable('userProfile', {
+  id: uuid().primaryKey().notNull(),
+  email: varchar().notNull(),
+  firstName: varchar().notNull(),
+  lastName: varchar().notNull(),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+});
+
 export const entityTable = pgTable('entities', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
   title: varchar({ length: 255 }).notNull(),
@@ -12,6 +21,7 @@ export const entityTable = pgTable('entities', {
 export const postsTable = pgTable('posts', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
   title: varchar({ length: 255 }).notNull(),
+  userID: uuid().references(() => userProfileTable.id),
   description: varchar({ length: 255 }).notNull(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
@@ -27,6 +37,7 @@ export const postsTable = pgTable('posts', {
 export const postCommentsTable = pgTable('post_comments', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
   postId: uuid('post_id').references(() => postsTable.id),
+  userID: uuid().references(() => userProfileTable.id),
   text: varchar({ length: 300 }).notNull(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
