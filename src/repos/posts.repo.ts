@@ -1,8 +1,9 @@
-import { asc, count, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { postCommentsTable, postsTable } from 'src/services/drizzle/schema';
+import { postCommentsTable, postsTable, userProfileTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
 import { PostExtendedSchema, PostSchema, PostShortSchema, PostWithCommentsModel } from 'src/types/posts/Post';
+import z from 'zod';
 
 export function getPostsRepo(db: NodePgDatabase): IPostRepo {
   return {
@@ -35,12 +36,21 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         title: postsTable.title,
         description: postsTable.description,
         createdAt: postsTable.createdAt,
-        commentsCount: count(postCommentsTable.id).as('commentsCount')
+        commentsCount: count(postCommentsTable.id).as('commentsCount'),
+        creatorId: sql<string>`${userProfileTable.id}`.as('creator_id'),
+        creatorFirstName: sql<string>`${userProfileTable.firstName}`.as('creator_first_name'),
+        creatorLastName: sql<string>`${userProfileTable.lastName}`.as('creator_last_name')
       })
         .from(postsTable)
         .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
-        .groupBy(postsTable.id)
-        .where(searchFilter)
+        .leftJoin(userProfileTable, eq(postsTable.userID, userProfileTable.id))
+        .groupBy(
+          postsTable.id, 
+          userProfileTable.id, 
+          userProfileTable.firstName, 
+          userProfileTable.lastName
+        )
+        .where(and(searchFilter, isNotNull(postsTable.userID)))
         .having(minCommentsCountFilter(count(postCommentsTable.id)))
         .as('filtered_posts');
 
@@ -51,7 +61,10 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         id: filteredPostsSubquery.id,
         title: filteredPostsSubquery.title,
         description: filteredPostsSubquery.description,
-        commentsCount: filteredPostsSubquery.commentsCount
+        commentsCount: filteredPostsSubquery.commentsCount,
+        creatorId: filteredPostsSubquery.creatorId,
+        creatorFirstName: filteredPostsSubquery.creatorFirstName,
+        creatorLastName: filteredPostsSubquery.creatorLastName
       })
         .from(filteredPostsSubquery)
         .orderBy(
@@ -68,9 +81,19 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       ]);
 
       const totalPages = Math.ceil(Number(total) / limit);
+
+      const transformedPosts = data
+        .map(({ creatorId, creatorFirstName, creatorLastName, ...post }) => ({
+        ...post,
+        creator: {
+          id: creatorId,
+          firstName: creatorFirstName,
+          lastName: creatorLastName
+        }
+      }));
         
       return {
-        data: data.map(post => PostShortSchema.parse(post)),
+        data: z.array(PostShortSchema).parse(transformedPosts),
         totalPages,
         page
       };

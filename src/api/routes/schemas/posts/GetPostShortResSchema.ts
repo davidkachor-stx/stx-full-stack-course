@@ -1,9 +1,10 @@
-import { PostShortModel } from 'src/types/posts/Post';
 import { z } from 'zod';
+import { GetUserProfileShortResSchema } from '../auth/GetUserProfileShortSchema';
 
-export const GetPostShortResSchema: z.ZodType<PostShortModel> = z.object({
+export const GetPostShortResSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   description: z.string(),
-  commentsCount: z.number()
+  commentsCount: z.number(),
+  creator: GetUserProfileShortResSchema
 });

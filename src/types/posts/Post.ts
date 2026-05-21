@@ -9,7 +9,12 @@ export const PostShortSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   description: z.string(),
-  commentsCount: z.number()
+  commentsCount: z.number(),
+  creator: z.object({
+    id: z.string().uuid(),
+    firstName: z.string(),
+    lastName: z.string()
+  })
 });
 
 export const PostExtendedSchema = PostSchema.extend({ comments: PostCommentSchema.array() });
