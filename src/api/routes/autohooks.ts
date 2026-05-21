@@ -1,8 +1,8 @@
 import { FastifyPluginAsync } from 'fastify';
-import { testHook } from '../hooks/test.hook';
+import { createAuthHook } from '../hooks/auth.hook';
 
 const hooks: FastifyPluginAsync = async function (fastify) {
-  fastify.addHook('preHandler', testHook);
+  fastify.addHook('preHandler', createAuthHook(fastify));
 };
 
 export default hooks;
