@@ -24,7 +24,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       const offset = (page - 1) * limit;
 
       const searchFilter = search
-        ? sql`(${postsTable.title} % ${search}) or (${postsTable.description} % ${search})`
+        ? sql`similarity(${postsTable.title}, ${search}) > 0.1 or similarity(${postsTable.description}, ${search}) > 0.1`
         : undefined;
 
       const minCommentsCountFilter = (column: any) => minCommentsCount > 0
