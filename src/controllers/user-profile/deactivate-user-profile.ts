@@ -4,10 +4,25 @@ import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 
 export async function deactivateUserProfile(params: {
   userID: string,
+  currentUserID: string,
   userProfileRepo: IUserProfileRepo,
   supabaseClient: SupabaseClient
 }) {
-  const { userProfileRepo, supabaseClient, userID } = params;
+  const { userProfileRepo, supabaseClient, userID, currentUserID } = params;
+
+  if (userID === currentUserID) {
+    throw new HttpError(403, 'You cannot deactivate your own account');
+  }
+
+  const targetUser = await userProfileRepo.getUserProfileByID(userID);
+
+  if (!targetUser) {
+    throw new HttpError(404, 'User not found');
+  }
+
+  if (targetUser.role === 'admin') {
+    throw new HttpError(403, 'You cannot deactivate another admin');
+  }
 
   const HUNDRED_YEARS_IN_HOURS = 100 * 365 * 24;
 

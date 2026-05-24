@@ -4,10 +4,15 @@ import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 
 export async function reactivateUserProfile(params: {
   userID: string,
+  currentUserID: string,
   supabaseClient: SupabaseClient,
   userProfileRepo: IUserProfileRepo,
 }) {
-  const { userID, supabaseClient, userProfileRepo } = params;
+  const { userID, currentUserID, supabaseClient, userProfileRepo } = params;
+
+  if (userID === currentUserID) {
+    throw new HttpError(403, 'You cannot reactivate your own account');
+  }
 
   const HUNDRED_YEARS_IN_HOURS = 100 * 365 * 24;
 

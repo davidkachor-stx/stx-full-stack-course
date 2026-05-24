@@ -20,6 +20,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     return deactivateUserProfile({
       userID: req.params.userId,
+      currentUserID: req.user!.id,
       userProfileRepo: fastify.repos.userProfileRepo,
       supabaseClient: fastify.supabaseClient
     });
@@ -37,6 +38,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     return reactivateUserProfile({
       userID: req.params.userId,
+      currentUserID: req.user!.id,
       userProfileRepo: fastify.repos.userProfileRepo,
       supabaseClient: fastify.supabaseClient
     });
