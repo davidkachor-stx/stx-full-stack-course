@@ -6,6 +6,7 @@ export const userProfileTable = pgTable('userProfile', {
   email: varchar().notNull(),
   firstName: varchar().notNull(),
   lastName: varchar().notNull(),
+  role: varchar({ enum: ['user', 'admin'] }).notNull().default('user'),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
 });

@@ -1,0 +1,1 @@
+ALTER TABLE "userProfile" ADD COLUMN "role" varchar DEFAULT 'user' NOT NULL;--> statement-breakpoint
