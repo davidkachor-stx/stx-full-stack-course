@@ -5,7 +5,8 @@ export const UserProfileSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   firstName: z.string(),
-  lastName: z.string()
+  lastName: z.string(),
+  role: z.enum(['user', 'admin'])
 });
 
 export const UserProfileShortSchema = z.object({
