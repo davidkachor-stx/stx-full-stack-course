@@ -1,6 +1,6 @@
 import { FastifyPluginAsync } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { GetUserProfileResSchema } from '../schemas/auth/GetUserProfileResSchema';
+import { GetUserProfileResSchema } from '../schemas/user-profile/GetUserProfileResSchema';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();

@@ -15,6 +15,12 @@ export const UserProfileShortSchema = z.object({
   lastName: z.string()
 });
 
+export type UserProfilePage = {
+  data: UserProfileSchema[],
+  total: number,
+  page: number
+}
+
 export type UserProfileInsertSchema = typeof userProfileTable.$inferInsert
 
 export type UserProfileSchema = z.infer<typeof UserProfileSchema>

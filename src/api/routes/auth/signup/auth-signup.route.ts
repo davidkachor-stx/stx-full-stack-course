@@ -1,6 +1,6 @@
 import { FastifyPluginAsync } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { CreateUserProfileReqSchema } from '../../schemas/auth/CreateUserProfileReqSchema';
+import { CreateUserProfileReqSchema } from '../../schemas/user-profile/CreateUserProfileReqSchema';
 import { SignUpResSchema } from '../../schemas/auth/SignUpResSchema';
 import { createUserProfileController } from 'src/controllers/user-profile/create-user-profile';
 
