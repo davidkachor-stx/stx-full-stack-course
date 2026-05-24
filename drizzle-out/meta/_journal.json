@@ -43,6 +43,13 @@
       "when": 1779621163058,
       "tag": "0005_faithful_sister_grimm",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1779630284563,
+      "tag": "0006_steep_colonel_america",
+      "breakpoints": true
     }
   ]
 }

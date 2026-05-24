@@ -1,0 +1,2 @@
+ALTER TABLE "userProfile" ADD COLUMN "status" varchar DEFAULT 'active' NOT NULL;--> statement-breakpoint
+CREATE INDEX "user_name_email_trgm_idx" ON "userProfile" USING gin ("first_name" gin_trgm_ops,"last_name" gin_trgm_ops,"email" gin_trgm_ops);

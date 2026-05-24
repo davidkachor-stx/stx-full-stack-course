@@ -7,9 +7,18 @@ export const userProfileTable = pgTable('userProfile', {
   firstName: varchar().notNull(),
   lastName: varchar().notNull(),
   role: varchar({ enum: ['user', 'admin'] }).notNull().default('user'),
+  status: varchar({ enum: ['active', 'inactive'] }).notNull().default('active'),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
-});
+}, table => [
+  index('user_name_email_trgm_idx')
+    .using(
+      'gin', 
+      sql`${table.firstName} gin_trgm_ops`, 
+      sql`${table.lastName} gin_trgm_ops`,
+      sql`${table.email} gin_trgm_ops`
+    )
+]);
 
 export const entityTable = pgTable('entities', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
