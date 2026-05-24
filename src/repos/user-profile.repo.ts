@@ -15,6 +15,15 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
       return UserProfileSchema.parse(users[0]);
     },
 
+    async updateUserProfile(id, payload) {
+      const users = await db.update(userProfileTable)
+        .set(payload)
+        .where(eq(userProfileTable.id, id))
+        .returning();
+
+      return UserProfileSchema.parse(users[0]);
+    },
+
     async getUserProfileByID(id) {
       const user = await db.select()
         .from(userProfileTable)
