@@ -6,7 +6,7 @@ import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { UserProfileSchema, UserProfileSortParams } from 'src/types/user-profile/UserProfile';
 import { z } from 'zod';
 
-function transformSortQueryToSQL(sort: UserProfileSortParams): SQL[] {
+function transformSortToSQL(sort: UserProfileSortParams): SQL {
   const fieldsMap: Record<string, AnyColumn> = {
     email: userProfileTable.email,
     firstName: userProfileTable.firstName,
@@ -15,12 +15,8 @@ function transformSortQueryToSQL(sort: UserProfileSortParams): SQL[] {
     status: userProfileTable.status
   };
 
-  return sort.reduce((acc, sortParam) => {
-    const [direction, key] = sortParam.split(':');
-    if (!fieldsMap[key] || (direction !== 'asc' && direction !== 'desc')) { return acc; }
-    acc.push(direction === 'asc' ? asc(fieldsMap[key]) : desc(fieldsMap[key]));
-    return acc;
-  }, [] as SQL[]);
+  const [direction, key] = sort.split(':');
+  return direction === 'asc' ? asc(fieldsMap[key]) : desc(fieldsMap[key]);
 }
 
 export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
@@ -55,7 +51,7 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
         : null;
     },
 
-    async getUserProfilesPaginated({ page, pageSize, search, orderBy = [] }) {
+    async getUserProfilesPaginated({ page, pageSize, search, orderBy }) {
       const searchFilter = search
         ? or(
           sql`similarity(${userProfileTable.firstName}, ${search}) > 0.3`,
@@ -64,7 +60,7 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
         )
         : undefined;
 
-      const orderBySQL = transformSortQueryToSQL(orderBy);
+      const orderBySQL = orderBy ? [transformSortToSQL(orderBy)] : [];
 
       const [users, totalResult] = await Promise.all([
         db.select()
