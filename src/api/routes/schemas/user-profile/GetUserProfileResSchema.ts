@@ -5,5 +5,6 @@ export const GetUserProfileResSchema = z.object({
   email: z.string().email(),
   firstName: z.string(),
   lastName: z.string(),
-  role: z.enum(['user', 'admin'])
+  role: z.enum(['user', 'admin']),
+  status: z.enum(['active', 'inactive'])
 });

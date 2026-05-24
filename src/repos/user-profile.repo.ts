@@ -1,4 +1,4 @@
-import { count, eq } from 'drizzle-orm';
+import { count, eq, or, sql, asc, desc, SQL, AnyColumn } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userProfileTable } from 'src/services/drizzle/schema';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
@@ -26,14 +26,57 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
         : null;
     },
 
-    async getUserProfilesPaginated({ page, pageSize }) {
-      const users = await db.select()
+    transformSortQueryToSQL(sort) {
+      return sort.reduce((acc, sortParam) => {
+        const [direction, key] = sortParam.split(':');
+
+        const fieldsMap: Record<string, AnyColumn> = {
+          email: userProfileTable.email,
+          firstName: userProfileTable.firstName,
+          lastName: userProfileTable.lastName,
+          role: userProfileTable.role,
+          status: userProfileTable.status
+        };
+
+        if (!fieldsMap[key] || (direction !== 'asc' && direction !== 'desc')) {
+          return acc;
+        }
+
+        const order = direction === 'asc' 
+        ? asc(fieldsMap[key]) 
+        : desc(fieldsMap[key]);
+
+        acc.push(order);
+
+        return acc;
+      }, [] as SQL[]);
+    },
+
+    async getUserProfilesPaginated({ page, pageSize, search, orderBy = [] }) {
+
+      const searchFilter = search 
+        ? or(
+          sql`similarity(${userProfileTable.firstName}, ${search}) > 0.3`,
+          sql`similarity(${userProfileTable.lastName}, ${search}) > 0.3`,
+          sql`similarity(${userProfileTable.email}, ${search}) > 0.3`
+        ) 
+        : undefined;
+
+      const orderBySQL = this.transformSortQueryToSQL(orderBy);
+
+      const subQuery = db.select()
         .from(userProfileTable)
+        .where(searchFilter)
+        .orderBy(...orderBySQL)
+        .as('filtered_users');
+
+      const users = await db.select()
+        .from(subQuery)
         .offset((page - 1) * pageSize)
         .limit(pageSize);
 
       const total = await db.select({ count: count() })
-        .from(userProfileTable);
+        .from(subQuery);
 
       return {
         data: z.array(UserProfileSchema).parse(users),
