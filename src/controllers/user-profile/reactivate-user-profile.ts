@@ -1,4 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
+import { HttpError } from 'src/api/errors/HttpError';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 
 export async function reactivateUserProfile(params: {
@@ -15,7 +16,7 @@ export async function reactivateUserProfile(params: {
   });
 
   if (supabaseResult.error) {
-    throw new Error(`Failed to reactivate user in Supabase: ${supabaseResult.error.message}`);
+    throw new HttpError(500, 'Failed to reactivate user in Supabase', { details: supabaseResult.error.message });
   }
 
   try {
@@ -23,6 +24,6 @@ export async function reactivateUserProfile(params: {
   } catch (err) {
     // Attempt to rollback Supabase unban if database update fails
     await supabaseClient.auth.admin.updateUserById(userID, { ban_duration: `${HUNDRED_YEARS_IN_HOURS}h` });
-    throw new Error(`Failed to reactivate user profile in database: ${(err as Error).message}`);
+    throw new HttpError(500, 'Failed to reactivate user profile in database', { details: (err as Error).message });
   }
 }
