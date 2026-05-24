@@ -17,7 +17,13 @@ export function createAuthHook(fastify: FastifyInstance): preHandlerAsyncHookHan
     if (!user) {
       throw new HttpError(401, 'Not Authorized');
     }
+
+    const userProfile = await fastify.repos.userProfileRepo.getUserProfileByID(user.id);
+
+    if (!userProfile) {
+      throw new HttpError(401, 'Not Authorized');
+    }
     
-    request.user = user;
+    request.user = userProfile;
   };
 }

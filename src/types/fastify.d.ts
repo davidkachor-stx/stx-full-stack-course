@@ -2,7 +2,8 @@ import { IRepos } from 'src/repos';
 import { IUUIDService } from 'src/services/uuid';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ITransactionManager } from './ITransaction';
-import { SupabaseClient, User } from '@supabase/supabase-js';
+import { SupabaseClient } from '@supabase/supabase-js';
+import { UserProfileSchema } from './user-profile/UserProfile';
 
 // set context type
 declare module 'fastify' {
@@ -15,6 +16,6 @@ declare module 'fastify' {
   }
 
   interface FastifyRequest {
-    user: User
+    user?: UserProfileSchema
   }
 }

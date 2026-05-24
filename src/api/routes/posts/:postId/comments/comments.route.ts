@@ -47,7 +47,7 @@ const routes: FastifyPluginAsync = async function (f) {
       insertModel: {
         postId: req.params.postId,
         text: req.body.text,
-        userID: req.user.id
+        userID: req.user?.id
       }
     });
     return comment;

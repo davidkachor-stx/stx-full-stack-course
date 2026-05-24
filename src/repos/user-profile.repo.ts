@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userProfileTable } from 'src/services/drizzle/schema';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
@@ -11,6 +12,17 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
         .returning();
 
       return UserProfileSchema.parse(users[0]);
+    },
+
+    async getUserProfileByID(id) {
+      const user = await db.select()
+        .from(userProfileTable)
+        .where(eq(userProfileTable.id, id))
+        .limit(1);
+
+      return user.length > 0
+        ? UserProfileSchema.parse(user[0])
+        : null;
     }
   };
 }
