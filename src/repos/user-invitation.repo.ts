@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, or } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userInvitationTable } from 'src/services/drizzle/schema';
 import { HttpError } from 'src/api/errors/HttpError';
@@ -30,6 +30,11 @@ export function getUserInvitationRepo (db: NodePgDatabase): IUserInvitationRepo 
     async getUserInvitations() {
       const invitations = await db.select()
         .from(userInvitationTable)
+        .where(or(
+          eq(userInvitationTable.status, 'pending'),
+          eq(userInvitationTable.status, 'revoked'),
+          eq(userInvitationTable.status, 'expired')
+        ))
         .orderBy(desc(userInvitationTable.createdAt));
 
       return z.array(UserInvitationSchema).parse(invitations);
