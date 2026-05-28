@@ -30,8 +30,6 @@ export async function inviteUserProfile(params: {
 
   const expireAt = new Date();
   expireAt.setDate(expireAt.getDate() + 1);
-
-  const newInvitation = await userInvitationRepo.createUserInvitation({ email, expireAt });
   
   const signature = crypto.createHmac('sha256', process.env.SIGNATURE_KEY)
     .update(email)
@@ -43,12 +41,18 @@ export async function inviteUserProfile(params: {
   url.searchParams.set('email', email);
   url.searchParams.set('expireAt', expireAt.toISOString());
 
-  await emailService.emails.send({
+  const emailResponse = await emailService.emails.send({
     from: process.env.RESEND_SENDER_EMAIL,
     to: email,
     subject: 'Invite to join',
     text: `Please click the link below to join the app. Link expires in 24 hours.\n\n${url}`
   });
+
+  if (emailResponse.error) {
+    throw new   HttpError(500, 'Failed to send email', { details: emailResponse.error.message });
+  }
+
+  const newInvitation = await userInvitationRepo.createUserInvitation({ email, expireAt });
 
   return newInvitation;
 }
