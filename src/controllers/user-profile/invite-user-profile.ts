@@ -1,0 +1,45 @@
+import { Resend } from 'resend';
+import crypto from 'crypto';
+import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
+
+export async function inviteUserProfile(params: {
+  origin: string
+  email: string
+  userInvitationRepo: IUserInvitationRepo
+  emailService: Resend
+}) {
+  const { email, userInvitationRepo, emailService } = params;
+
+  const currentPendingInvitation = await userInvitationRepo.getPendingInvitation(email);
+
+  if (currentPendingInvitation) {
+    await userInvitationRepo.updateUserInvitation(
+      currentPendingInvitation.id,
+      { status: 'revoked' }
+    );
+  }
+
+  const expireAt = new Date();
+  expireAt.setDate(expireAt.getDate() + 1);
+
+  const newInvitation = await userInvitationRepo.createUserInvitation({ email, expireAt });
+  
+  const signature = crypto.createHmac('sha256', process.env.SIGNATURE_KEY)
+    .update(email)
+    .update(expireAt.toISOString())
+    .digest('hex');
+
+  const url = new URL('/auth/signup', params.origin);
+  url.searchParams.set('signature', signature);
+  url.searchParams.set('email', email);
+  url.searchParams.set('expireAt', expireAt.toISOString());
+
+  await emailService.emails.send({
+    from: process.env.RESEND_SENDER_EMAIL,
+    to: email,
+    subject: 'Invite to join',
+    text: `Please click the link below to join the app. Link expires in 24 hours.\n\n${url}`
+  });
+
+  return newInvitation;
+}

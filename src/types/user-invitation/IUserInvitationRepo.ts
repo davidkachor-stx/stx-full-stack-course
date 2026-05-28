@@ -7,4 +7,5 @@ export interface IUserInvitationRepo {
     payload: Partial<UserInvitationInsertSchema>
   ): Promise<UserInvitationSchema>,
   getUserInvitations(): Promise<UserInvitationSchema[]>
+  getPendingInvitation(email: string): Promise<UserInvitationSchema | null>
 }

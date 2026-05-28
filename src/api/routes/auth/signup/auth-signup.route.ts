@@ -3,6 +3,8 @@ import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { CreateUserProfileReqSchema } from '../../schemas/user-profile/CreateUserProfileReqSchema';
 import { SignUpResSchema } from '../../schemas/auth/SignUpResSchema';
 import { createUserProfileController } from 'src/controllers/user-profile/create-user-profile';
+import { AcceptInviteReqSchema } from '../../schemas/auth/AcceptInviteReqSchema';
+import { acceptInvite } from 'src/controllers/user-profile/accept-invite';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();
@@ -16,6 +18,22 @@ const routes: FastifyPluginAsync = async function (f) {
     }
   }, async req => {
     return createUserProfileController({
+      supabaseClient: fastify.supabaseClient,
+      userProfileRepo: fastify.repos.userProfileRepo,
+      payload: req.body
+    });
+  });
+
+  fastify.post('/accept-invite', {
+    schema: {
+      response: {
+        200: SignUpResSchema
+      },
+      body: AcceptInviteReqSchema
+    }
+  }, async req => {
+    return acceptInvite({
+      userInvitationRepo: fastify.repos.userInvitationRepo,
       supabaseClient: fastify.supabaseClient,
       userProfileRepo: fastify.repos.userProfileRepo,
       payload: req.body
