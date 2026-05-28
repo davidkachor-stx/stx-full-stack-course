@@ -46,6 +46,20 @@ export const postsTable = pgTable('posts', {
     )
 ]);
 
+export const userInvitationTable = pgTable('user_invitations', {
+  id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
+  email: varchar().notNull(),
+  expireAt: timestamp().notNull(),
+  status: varchar({ enum: ['pending', 'expired', 'revoked', 'accepted'] })
+    .notNull()
+    .default('pending'),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+}, table => [
+  index('user_invitations_email_idx').on(table.email),
+  index('user_invitations_status_idx').on(table.status)
+]);
+
 export const postCommentsTable = pgTable('post_comments', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
   postId: uuid('post_id').references(() => postsTable.id),

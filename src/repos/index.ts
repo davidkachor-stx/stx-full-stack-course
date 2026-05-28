@@ -3,13 +3,15 @@ import { getEntityRepo } from './entity.repo';
 import { getPostsRepo } from './posts.repo';
 import { getPostCommentsRepo } from './post-comments.repo';
 import { getUserProfileRepo } from './user-profile.repo';
+import { getUserInvitationRepo } from './user-invitation.repo';
 
 export function getRepos(db: NodePgDatabase) {
   return {
     entityRepo: getEntityRepo(db),
     postsRepo: getPostsRepo(db),
     postCommentsRepo: getPostCommentsRepo(db),
-    userProfileRepo: getUserProfileRepo(db)
+    userProfileRepo: getUserProfileRepo(db),
+    userInvitationRepo: getUserInvitationRepo(db)
   };
 }
 
