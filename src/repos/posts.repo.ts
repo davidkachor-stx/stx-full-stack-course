@@ -13,7 +13,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     },
 
     async getPosts() {
-      const list = await db.select().from(postsTable);
+      const list = await db.select().from(postsTable).where(eq(postsTable.isDeleted, false));
       return list.map(post => PostSchema.parse(post));
     },
 
@@ -42,7 +42,10 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         creatorLastName: sql<string>`${userProfileTable.lastName}`.as('creator_last_name')
       })
         .from(postsTable)
-        .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
+        .leftJoin(postCommentsTable, and(
+          eq(postsTable.id, postCommentsTable.postId),
+          eq(postCommentsTable.isDeleted, false)
+        ))
         .leftJoin(userProfileTable, eq(postsTable.userID, userProfileTable.id))
         .groupBy(
           postsTable.id, 
@@ -50,7 +53,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
           userProfileTable.firstName, 
           userProfileTable.lastName
         )
-        .where(and(searchFilter, isNotNull(postsTable.userID)))
+        .where(and(searchFilter, isNotNull(postsTable.userID), eq(postsTable.isDeleted, false)))
         .having(minCommentsCountFilter(count(postCommentsTable.id)))
         .as('filtered_posts');
 
@@ -102,8 +105,11 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     async getPostById(id) {
       const result = await db.select()
         .from(postsTable)
-        .leftJoin(postCommentsTable, eq(postsTable.id, postCommentsTable.postId))
-        .where(eq(postsTable.id, id));
+        .leftJoin(postCommentsTable, and(
+          eq(postsTable.id, postCommentsTable.postId),
+          eq(postCommentsTable.isDeleted, false)
+        ))
+        .where(and(eq(postsTable.id, id), eq(postsTable.isDeleted, false)));
 
       const postsWithComments = result.reduce((acc, curr) => {
         const postId = curr.posts.id;
@@ -130,6 +136,16 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .update(postsTable)
         .set(data)
         .where(eq(postsTable.id, id))
+        .returning();
+
+      return result.length > 0 ? PostSchema.parse(result[0]) : null;
+    },
+
+    async deletePost(id) {
+      const result = await db
+        .update(postsTable)
+        .set({ isDeleted: true })
+        .where(and(eq(postsTable.id, id), eq(postsTable.isDeleted, false)))
         .returning();
 
       return result.length > 0 ? PostSchema.parse(result[0]) : null;

@@ -9,4 +9,5 @@ export interface IPostCommentRepo {
     id: PostCommentModel['id'],
     data: Partial<PostCommentInsertModel>
   ): Promise<PostCommentModel | null>;
+  deleteComment(id: PostCommentModel['id']): Promise<PostCommentModel | null>;
 }

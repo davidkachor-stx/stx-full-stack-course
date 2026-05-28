@@ -1,7 +1,6 @@
 import { z } from 'zod';
-import { PostModel } from 'src/types/posts/Post';
 
-export const GetSinglePostResSchema: z.ZodType<PostModel> = z.object({
+export const GetSinglePostResSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   description: z.string(),
