@@ -7,6 +7,7 @@ export async function updatePost(params: {
   postsRepo: IPostRepo;
   updateModel: Partial<PostInsertModel>;
 }) {
+  
   const post = await params.postsRepo.updatePost(params.id, params.updateModel);
   if (!post) {
     throw new HttpError(404, 'Post not found');

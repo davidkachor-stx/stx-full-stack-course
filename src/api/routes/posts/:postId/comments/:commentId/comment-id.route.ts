@@ -5,11 +5,13 @@ import { GetSinglePostCommentResSchema } from '../../../../schemas/post-comments
 import { PatchPostCommentReqSchema } from '../../../../schemas/post-comments/PatchPostCommentReqSchema';
 import { updateComment } from 'src/controllers/post-comments/update-comment';
 import { HttpError } from 'src/api/errors/HttpError';
+import { createPostCommentHook } from 'src/api/hooks/post-comment.hook';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();
 
   fastify.patch('/', {
+    preHandler: [createPostCommentHook({ fastify })],
     schema: {
       response: {
         200: GetSinglePostCommentResSchema

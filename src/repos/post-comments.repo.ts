@@ -11,6 +11,15 @@ export function getPostCommentsRepo(db: NodePgDatabase): IPostCommentRepo {
       return PostCommentSchema.parse(newComment[0]);
     },
 
+    async getCommentById(commentId) {
+      const comment = await db
+        .select()
+        .from(postCommentsTable)
+        .where(eq(postCommentsTable.id, commentId))
+        .limit(1);
+      return comment.length > 0 ? PostCommentSchema.parse(comment[0]) : null;
+    },
+
     async getCommentsByPostId(postId) {
       const comments = await db
         .select()
