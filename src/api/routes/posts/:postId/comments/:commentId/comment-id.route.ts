@@ -39,7 +39,7 @@ const routes: FastifyPluginAsync = async function (f) {
     preHandler: [createPostCommentHook({ fastify, availableForAdmin: true })],
     schema: {
       response: {
-        200: GetSinglePostCommentResSchema
+        200: z.boolean()
       },
       params: z.object({
         postId: z.string().uuid(),

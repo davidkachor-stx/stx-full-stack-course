@@ -53,7 +53,7 @@ const routes: FastifyPluginAsync = async function (f) {
     preHandler: [createPostHook({ fastify, availableForAdmin: true })],
     schema: {
       response: {
-        200: GetSinglePostResSchema
+        200: z.boolean()
       },
       params: z.object({
         postId: z.string().uuid()

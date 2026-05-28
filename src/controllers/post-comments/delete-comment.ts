@@ -10,5 +10,5 @@ export async function deleteComment(params: {
   if (!comment) {
     throw new HttpError(404, 'Comment not found');
   }
-  return comment;
+  return true;
 }

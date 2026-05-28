@@ -10,5 +10,5 @@ export async function deletePost(params: {
   if (!post) {
     throw new HttpError(404, 'Post not found');
   }
-  return post;
+  return true;
 }
