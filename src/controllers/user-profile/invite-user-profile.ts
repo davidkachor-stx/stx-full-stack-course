@@ -1,14 +1,23 @@
 import { Resend } from 'resend';
 import crypto from 'crypto';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
+import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
+import { HttpError } from 'src/api/errors/HttpError';
 
 export async function inviteUserProfile(params: {
   origin: string
   email: string
   userInvitationRepo: IUserInvitationRepo
+  userProfileRepo: IUserProfileRepo
   emailService: Resend
 }) {
-  const { email, userInvitationRepo, emailService } = params;
+  const { email, userInvitationRepo, userProfileRepo, emailService } = params;
+
+  const existingUser = await userProfileRepo.getUserProfileByEmail(email);
+
+  if (existingUser) {
+    throw new HttpError(409, 'User with this email already exists');
+  }
 
   const currentPendingInvitation = await userInvitationRepo.getPendingInvitation(email);
 

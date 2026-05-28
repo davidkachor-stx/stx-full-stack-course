@@ -39,6 +39,7 @@ const routes: FastifyPluginAsync = async function (f) {
       origin,
       email: req.body.email,
       userInvitationRepo: fastify.repos.userInvitationRepo,
+      userProfileRepo: fastify.repos.userProfileRepo,
       emailService: fastify.emailService
     });
   });

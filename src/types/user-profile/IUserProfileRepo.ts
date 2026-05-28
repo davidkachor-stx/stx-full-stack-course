@@ -7,6 +7,7 @@ export interface IUserProfileRepo {
     payload: Partial<UserProfileInsertSchema>
   ): Promise<UserProfileSchema>,
   getUserProfileByID(id: string): Promise<UserProfileSchema | null>,
+  getUserProfileByEmail(email: string): Promise<UserProfileSchema | null>,
   getUserProfilesPaginated(params:{
     page: number, 
     pageSize: number,

@@ -51,6 +51,17 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
         : null;
     },
 
+    async getUserProfileByEmail(email) {
+      const user = await db.select()
+        .from(userProfileTable)
+        .where(eq(userProfileTable.email, email))
+        .limit(1);
+
+      return user.length > 0
+        ? UserProfileSchema.parse(user[0])
+        : null;
+    },
+
     async getUserProfilesPaginated({ page, pageSize, search, orderBy }) {
       const searchFilter = search
         ? or(
