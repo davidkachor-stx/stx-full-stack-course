@@ -19,6 +19,7 @@ import { setupSwagger } from './plugins/swagger.plugin';
 import { getLoggerOptions } from './plugins/logger.plugin';
 import { getDb, dbHealthCheck } from 'src/services/drizzle/drizzle.service';
 import { getSupabaseClient } from 'src/services/supabase/supabase.service';
+import { getEmailService } from 'src/services/resend/resend.service';
 
 async function run() {
   const server = fastify({
@@ -69,6 +70,7 @@ async function run() {
   //   getAWSCognitoService(process.env.AWS_REGION)
   // );
   server.decorate('supabaseClient', getSupabaseClient());
+  server.decorate('emailService', getEmailService());
   server.decorate(
     'db',
     getDb({

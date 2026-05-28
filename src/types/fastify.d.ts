@@ -4,6 +4,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ITransactionManager } from './ITransaction';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { UserProfileSchema } from './user-profile/UserProfile';
+import { Resend } from 'resend';
 
 // set context type
 declare module 'fastify' {
@@ -13,6 +14,7 @@ declare module 'fastify' {
     repos: IRepos;
     transactionManager: ITransactionManager;
     supabaseClient: SupabaseClient
+    emailService: Resend
   }
 
   interface FastifyRequest {
