@@ -1,4 +1,4 @@
-import { uuid, pgTable, varchar, timestamp, index } from 'drizzle-orm/pg-core';
+import { uuid, pgTable, varchar, timestamp, index, boolean } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const userProfileTable = pgTable('userProfile', {
@@ -9,7 +9,8 @@ export const userProfileTable = pgTable('userProfile', {
   role: varchar({ enum: ['user', 'admin'] }).notNull().default('user'),
   status: varchar({ enum: ['active', 'inactive'] }).notNull().default('active'),
   createdAt: timestamp().defaultNow(),
-  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
+  isDeleted: boolean().notNull().default(false)
 }, table => [
   index('user_name_email_trgm_idx')
     .using(
@@ -34,7 +35,8 @@ export const postsTable = pgTable('posts', {
   userID: uuid().references(() => userProfileTable.id),
   description: varchar({ length: 255 }).notNull(),
   createdAt: timestamp().defaultNow(),
-  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
+  isDeleted: boolean().notNull().default(false)
 }, table => [
   index('posts_title_trgm_idx')
     .using(
@@ -50,5 +52,6 @@ export const postCommentsTable = pgTable('post_comments', {
   userID: uuid().references(() => userProfileTable.id),
   text: varchar({ length: 300 }).notNull(),
   createdAt: timestamp().defaultNow(),
-  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
+  isDeleted: boolean().notNull().default(false)
 });
