@@ -5,6 +5,7 @@ import { ITransactionManager } from './ITransaction';
 import { IAuthService } from 'src/services/supabase/supabase.service';
 import { UserProfileSchema } from './user-profile/UserProfile';
 import { IEmailService } from 'src/services/resend/resend.service';
+import { ISignatureService } from 'src/services/signature/signature.service';
 
 // set context type
 declare module 'fastify' {
@@ -15,6 +16,7 @@ declare module 'fastify' {
     transactionManager: ITransactionManager;
     authService: IAuthService
     emailService: IEmailService
+    signatureService: ISignatureService
   }
 
   interface FastifyRequest {

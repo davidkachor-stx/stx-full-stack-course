@@ -36,6 +36,7 @@ const routes: FastifyPluginAsync = async function (f) {
       userInvitationRepo: fastify.repos.userInvitationRepo,
       authService: fastify.authService,
       userProfileRepo: fastify.repos.userProfileRepo,
+      signatureService: fastify.signatureService,
       payload: req.body
     });
   });

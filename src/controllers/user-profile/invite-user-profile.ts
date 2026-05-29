@@ -1,7 +1,7 @@
-import crypto from 'crypto';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { IEmailService } from 'src/services/resend/resend.service';
+import { ISignatureService } from 'src/services/signature/signature.service';
 import { HttpError } from 'src/errors/HttpError';
 
 export async function inviteUserProfile(params: {
@@ -10,8 +10,9 @@ export async function inviteUserProfile(params: {
   userInvitationRepo: IUserInvitationRepo
   userProfileRepo: IUserProfileRepo
   emailService: IEmailService
+  signatureService: ISignatureService
 }) {
-  const { email, userInvitationRepo, userProfileRepo, emailService } = params;
+  const { email, userInvitationRepo, userProfileRepo, emailService, signatureService } = params;
 
   const existingUser = await userProfileRepo.getUserProfileByEmail(email);
 
@@ -31,10 +32,7 @@ export async function inviteUserProfile(params: {
   const expireAt = new Date();
   expireAt.setDate(expireAt.getDate() + 1);
   
-  const signature = crypto.createHmac('sha256', process.env.SIGNATURE_KEY)
-    .update(email)
-    .update(expireAt.toISOString())
-    .digest('hex');
+  const signature = signatureService.generate(email, expireAt.toISOString());
 
   const url = new URL('/auth/signup', params.origin);
   url.searchParams.set('signature', signature);

@@ -1,10 +1,10 @@
 import { HttpError } from 'src/errors/HttpError';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { UserProfileInsertSchema } from 'src/types/user-profile/UserProfile';
-import crypto from 'crypto';
 import { createUserProfileController } from './create-user-profile';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { IAuthService } from 'src/services/supabase/supabase.service';
+import { ISignatureService } from 'src/services/signature/signature.service';
 
 type Payload = Omit<UserProfileInsertSchema, 'id'> & { 
   password: string, 
@@ -16,13 +16,15 @@ export async function acceptInvite(params: {
   userInvitationRepo: IUserInvitationRepo
   authService: IAuthService
   userProfileRepo: IUserProfileRepo
+  signatureService: ISignatureService
   payload: Payload
 }) {
   const {
     userInvitationRepo,
     payload,
     userProfileRepo,
-    authService
+    authService,
+    signatureService
    } = params;
 
   const pendingInvitation = await userInvitationRepo.getPendingInvitation(payload.email);
@@ -35,12 +37,12 @@ export async function acceptInvite(params: {
     throw new HttpError(400, 'Invitation is expired');
   }
 
-  const signature = crypto.createHmac('sha256', process.env.SIGNATURE_KEY)
-    .update(payload.email)
-    .update(payload.invitationExpireAt.toISOString())
-    .digest('hex');
+  const signature = signatureService.generate(
+    payload.email,
+    payload.invitationExpireAt.toISOString()
+  );
 
-  if (signature !== payload.signature) {
+  if (!signatureService.isEqual(signature, payload.signature)) {
     throw new HttpError(400, 'Invalid signature');
   }
 

@@ -20,6 +20,7 @@ import { getLoggerOptions } from './plugins/logger.plugin';
 import { getDb, dbHealthCheck } from 'src/services/drizzle/drizzle.service';
 import { getAuthService } from 'src/services/supabase/supabase.service';
 import { getEmailService } from 'src/services/resend/resend.service';
+import { getSignatureService } from 'src/services/signature/signature.service';
 
 async function run() {
   const server = fastify({
@@ -71,6 +72,7 @@ async function run() {
   // );
   server.decorate('authService', getAuthService());
   server.decorate('emailService', getEmailService());
+  server.decorate('signatureService', getSignatureService());
   server.decorate(
     'db',
     getDb({
