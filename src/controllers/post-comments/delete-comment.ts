@@ -1,4 +1,4 @@
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { IPostCommentRepo } from 'src/types/post-comment/IPostCommentRepo';
 import { PostCommentModel } from 'src/types/post-comment/PostComment';
 

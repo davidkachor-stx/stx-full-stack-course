@@ -2,7 +2,7 @@ import { FastifyInstance } from 'fastify';
 import fastifyBasicAuth from '@fastify/basic-auth';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUI from '@fastify/swagger-ui';
-import { EErrorCodes, getErrorCodesDescription } from '../errors/EErrorCodes';
+import { EErrorCodes, getErrorCodesDescription } from 'src/errors/EErrorCodes';
 import { jsonSchemaTransform } from 'fastify-type-provider-zod';
 
 export async function setupSwagger(server: FastifyInstance, userName: string, pwd: string) {

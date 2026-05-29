@@ -1,5 +1,5 @@
 import { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
-import { HttpError } from '../errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 
 export function createPostCommentHook (params: {
   availableForAdmin?: boolean

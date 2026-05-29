@@ -1,6 +1,6 @@
  
 import { preHandlerAsyncHookHandler } from 'fastify';
-import { HttpError } from '../errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 
 export  const checkAdminHook: preHandlerAsyncHookHandler = async function (request) {
   if (request.user?.role !== 'admin') {

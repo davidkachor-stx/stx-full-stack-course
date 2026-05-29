@@ -5,7 +5,7 @@ import { GetSinglePostCommentResSchema } from '../../../../schemas/post-comments
 import { PatchPostCommentReqSchema } from '../../../../schemas/post-comments/PatchPostCommentReqSchema';
 import { updateComment } from 'src/controllers/post-comments/update-comment';
 import { deleteComment } from 'src/controllers/post-comments/delete-comment';
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { createPostCommentHook } from 'src/api/hooks/post-comment.hook';
 
 const routes: FastifyPluginAsync = async function (f) {

@@ -1,7 +1,7 @@
 import { count, eq, or, sql, asc, desc, SQL, AnyColumn } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userProfileTable } from 'src/services/drizzle/schema';
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { UserProfileSchema, UserProfileSortParams } from 'src/types/user-profile/UserProfile';
 import { z } from 'zod';

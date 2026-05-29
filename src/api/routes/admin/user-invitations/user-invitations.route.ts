@@ -4,7 +4,7 @@ import { GetUserInvitationResSchema, GetUserInvitationsResSchema } from '../../s
 import { getUserInvitations } from 'src/controllers/user-invitation/get-user-invitations';
 import { SendUserInvitationReqSchema } from '../../schemas/user-invitation/SendUserInvitationReqSchema';
 import { inviteUserProfile } from 'src/controllers/user-profile/invite-user-profile';
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 
 const routes: FastifyPluginAsync = async function (f) {
   const fastify = f.withTypeProvider<ZodTypeProvider>();

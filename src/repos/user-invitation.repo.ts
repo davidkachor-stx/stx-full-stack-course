@@ -1,7 +1,7 @@
 import { and, desc, eq, or } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userInvitationTable } from 'src/services/drizzle/schema';
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { UserInvitationSchema } from 'src/types/user-invitation/UserInvitation';
 import { z } from 'zod';

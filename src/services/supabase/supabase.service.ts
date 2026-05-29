@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { HttpError } from 'src/api/errors/HttpError';
+import { ApplicationError } from 'src/errors/ApplicationError';
 
 const HUNDRED_YEARS_IN_HOURS = 100 * 365 * 24;
 
@@ -43,7 +43,7 @@ export function getAuthService(): IAuthService {
       });
 
       if (result.error) {
-        throw new HttpError(500, 'Failed to sign up', result.error);
+        throw new ApplicationError('Failed to sign up', result.error);
       }
 
       return { id: result.data.user.id };
@@ -60,7 +60,7 @@ export function getAuthService(): IAuthService {
       });
 
       if (result.error) {
-        throw new HttpError(500, 'Failed to sign in', result.error);
+        throw new ApplicationError('Failed to sign in', result.error);
       }
 
       return {
@@ -75,7 +75,7 @@ export function getAuthService(): IAuthService {
       });
 
       if (result.error) {
-        throw new HttpError(500, 'Failed to ban user in Supabase', { details: result.error.message });
+        throw new ApplicationError('Failed to ban user in Supabase', result.error);
       }
     },
 
@@ -85,7 +85,7 @@ export function getAuthService(): IAuthService {
       });
 
       if (result.error) {
-        throw new HttpError(500, 'Failed to unban user in Supabase', { details: result.error.message });
+        throw new ApplicationError('Failed to unban user in Supabase', result.error);
       }
     }
   };

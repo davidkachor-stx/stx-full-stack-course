@@ -1,5 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { HttpError } from './HttpError';
+import { ApplicationError } from './ApplicationError';
 import util from 'util';
 import { EErrorCodes } from './EErrorCodes';
 
@@ -29,6 +30,9 @@ export const errorHandler = function (
     }
 
     statusCode = error.statusCode;
+    message = error.message;
+  } else if (error instanceof ApplicationError) {
+    statusCode = 500;
     message = error.message;
   }
 

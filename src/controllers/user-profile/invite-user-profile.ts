@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { IEmailService } from 'src/services/resend/resend.service';
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 
 export async function inviteUserProfile(params: {
   origin: string

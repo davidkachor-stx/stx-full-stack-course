@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { HttpError } from 'src/api/errors/HttpError';
+import { ApplicationError } from 'src/errors/ApplicationError';
 
 export interface IEmailService {
   sendTemplate(params: {
@@ -23,7 +23,7 @@ export function getEmailService(): IEmailService {
       });
 
       if (response.error) {
-        throw new HttpError(500, 'Failed to send email', { details: response.error.message });
+        throw new ApplicationError('Failed to send email', response.error);
       }
     }
   };

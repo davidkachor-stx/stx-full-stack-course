@@ -1,4 +1,4 @@
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { IAuthService } from 'src/services/supabase/supabase.service';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 

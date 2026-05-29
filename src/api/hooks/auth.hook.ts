@@ -1,6 +1,6 @@
  
 import { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
-import { HttpError } from '../errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 
 const EXCEPTION_ROUTES = [
   'auth'

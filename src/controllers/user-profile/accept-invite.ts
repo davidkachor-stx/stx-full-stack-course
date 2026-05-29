@@ -1,4 +1,4 @@
-import { HttpError } from 'src/api/errors/HttpError';
+import { HttpError } from 'src/errors/HttpError';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { UserProfileInsertSchema } from 'src/types/user-profile/UserProfile';
 import crypto from 'crypto';

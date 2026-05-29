@@ -5,7 +5,7 @@ import autoload from '@fastify/autoload';
 import path from 'path';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import { getUUIDService } from 'src/services/uuid/uuid.service';
-import { errorHandler } from './errors/error.handler';
+import { errorHandler } from 'src/errors/error.handler';
 import crypto from 'crypto';
 import { getRepos } from 'src/repos';
 import helmet from '@fastify/helmet';
