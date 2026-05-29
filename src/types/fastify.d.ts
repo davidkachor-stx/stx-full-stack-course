@@ -2,9 +2,9 @@ import { IRepos } from 'src/repos';
 import { IUUIDService } from 'src/services/uuid';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ITransactionManager } from './ITransaction';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { IAuthService } from 'src/services/supabase/supabase.service';
 import { UserProfileSchema } from './user-profile/UserProfile';
-import { Resend } from 'resend';
+import { IEmailService } from 'src/services/resend/resend.service';
 
 // set context type
 declare module 'fastify' {
@@ -13,8 +13,8 @@ declare module 'fastify' {
     db: NodePgDatabase;
     repos: IRepos;
     transactionManager: ITransactionManager;
-    supabaseClient: SupabaseClient
-    emailService: Resend
+    authService: IAuthService
+    emailService: IEmailService
   }
 
   interface FastifyRequest {

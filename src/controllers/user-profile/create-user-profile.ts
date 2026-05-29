@@ -1,39 +1,33 @@
-import { SupabaseClient } from '@supabase/supabase-js';
 import { HttpError } from 'src/api/errors/HttpError';
+import { IAuthService } from 'src/services/supabase/supabase.service';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
 import { UserProfileInsertSchema } from 'src/types/user-profile/UserProfile';
 
 export async function createUserProfileController (params: {
   userProfileRepo: IUserProfileRepo,
-  supabaseClient: SupabaseClient,
+  authService: IAuthService,
   payload: Omit<UserProfileInsertSchema, 'id'> & { password: string }
 }) {
-  const { userProfileRepo, payload, supabaseClient } = params;
+  const { userProfileRepo, payload, authService } = params;
 
-  const createUserResult = await supabaseClient.auth.admin.createUser({
+  const createdUser = await authService.createUser({
     email: payload.email,
     password: payload.password,
-    user_metadata: {
-      first_name: payload.firstName,
-      last_name: payload.lastName
-    }
+    firstName: payload.firstName,
+    lastName: payload.lastName
   });
-
-  if (createUserResult.error) {
-    throw new HttpError(500, 'Failed to sign up', createUserResult.error);
-  }
 
   let user: Awaited<ReturnType<typeof userProfileRepo.createUserProfile>> | null = null;
 
   try {
-  const { password, ...insert } = payload;
+    const { password, ...insert } = payload;
 
     user = await userProfileRepo.createUserProfile({
-      id: createUserResult.data.user.id,
+      id: createdUser.id,
       ...insert
     });
   } catch (err) {
-    await supabaseClient.auth.admin.deleteUser(createUserResult.data.user.id);
+    await authService.deleteUser(createdUser.id);
     throw err;
   }
 
@@ -41,18 +35,14 @@ export async function createUserProfileController (params: {
     throw new HttpError(500, 'Failed to create user');
   }
 
-  const signInResult = await supabaseClient.auth.signInWithPassword({
+  const session = await authService.signInWithPassword({
     email: payload.email,
     password: payload.password
   });
 
-  if (signInResult.error) {
-    throw new HttpError(500, 'Failed to sign in', signInResult.error);
-  }
-
   return {
     user,
-    accessToken: signInResult.data.session.access_token,
-    refreshToken: signInResult.data.session.refresh_token
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken
   };
 }

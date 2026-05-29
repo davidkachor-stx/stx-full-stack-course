@@ -4,7 +4,7 @@ import { UserProfileInsertSchema } from 'src/types/user-profile/UserProfile';
 import crypto from 'crypto';
 import { createUserProfileController } from './create-user-profile';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { IAuthService } from 'src/services/supabase/supabase.service';
 
 type Payload = Omit<UserProfileInsertSchema, 'id'> & { 
   password: string, 
@@ -14,15 +14,15 @@ type Payload = Omit<UserProfileInsertSchema, 'id'> & {
 
 export async function acceptInvite(params: {
   userInvitationRepo: IUserInvitationRepo
-  supabaseClient: SupabaseClient
+  authService: IAuthService
   userProfileRepo: IUserProfileRepo
   payload: Payload
 }) {
-  const { 
-    userInvitationRepo, 
-    payload, 
+  const {
+    userInvitationRepo,
+    payload,
     userProfileRepo,
-    supabaseClient
+    authService
    } = params;
 
   const pendingInvitation = await userInvitationRepo.getPendingInvitation(payload.email);
@@ -57,6 +57,6 @@ export async function acceptInvite(params: {
       password: payload.password
     },
     userProfileRepo,
-    supabaseClient
+    authService
   });
 }

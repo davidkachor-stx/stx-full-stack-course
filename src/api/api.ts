@@ -18,7 +18,7 @@ import routePrinter from './plugins/route-printer.plugin';
 import { setupSwagger } from './plugins/swagger.plugin';
 import { getLoggerOptions } from './plugins/logger.plugin';
 import { getDb, dbHealthCheck } from 'src/services/drizzle/drizzle.service';
-import { getSupabaseClient } from 'src/services/supabase/supabase.service';
+import { getAuthService } from 'src/services/supabase/supabase.service';
 import { getEmailService } from 'src/services/resend/resend.service';
 
 async function run() {
@@ -69,7 +69,7 @@ async function run() {
   //   'identityService',
   //   getAWSCognitoService(process.env.AWS_REGION)
   // );
-  server.decorate('supabaseClient', getSupabaseClient());
+  server.decorate('authService', getAuthService());
   server.decorate('emailService', getEmailService());
   server.decorate(
     'db',

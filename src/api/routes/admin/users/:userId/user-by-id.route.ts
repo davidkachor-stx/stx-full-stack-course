@@ -22,7 +22,7 @@ const routes: FastifyPluginAsync = async function (f) {
       userID: req.params.userId,
       currentUserID: req.user!.id,
       userProfileRepo: fastify.repos.userProfileRepo,
-      supabaseClient: fastify.supabaseClient
+      authService: fastify.authService
     });
   });
 
@@ -40,7 +40,7 @@ const routes: FastifyPluginAsync = async function (f) {
       userID: req.params.userId,
       currentUserID: req.user!.id,
       userProfileRepo: fastify.repos.userProfileRepo,
-      supabaseClient: fastify.supabaseClient
+      authService: fastify.authService
     });
   });
 };

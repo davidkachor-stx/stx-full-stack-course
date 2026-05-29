@@ -13,12 +13,12 @@ export function createAuthHook(fastify: FastifyInstance): preHandlerAsyncHookHan
     }
     
     const token = request.headers.authorization?.replace('Bearer ', '');
-    const { data: { user } } = await fastify.supabaseClient.auth.getUser(token);
-    if (!user) {
+    const userId = await fastify.authService.getUserIdByToken(token);
+    if (!userId) {
       throw new HttpError(401, 'Not Authorized');
     }
 
-    const userProfile = await fastify.repos.userProfileRepo.getUserProfileByID(user.id);
+    const userProfile = await fastify.repos.userProfileRepo.getUserProfileByID(userId);
 
     if (!userProfile) {
       throw new HttpError(401, 'Not Authorized');

@@ -18,7 +18,7 @@ const routes: FastifyPluginAsync = async function (f) {
     }
   }, async req => {
     return createUserProfileController({
-      supabaseClient: fastify.supabaseClient,
+      authService: fastify.authService,
       userProfileRepo: fastify.repos.userProfileRepo,
       payload: req.body
     });
@@ -34,7 +34,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     return acceptInvite({
       userInvitationRepo: fastify.repos.userInvitationRepo,
-      supabaseClient: fastify.supabaseClient,
+      authService: fastify.authService,
       userProfileRepo: fastify.repos.userProfileRepo,
       payload: req.body
     });

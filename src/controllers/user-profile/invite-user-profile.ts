@@ -1,7 +1,7 @@
-import { Resend } from 'resend';
 import crypto from 'crypto';
 import { IUserInvitationRepo } from 'src/types/user-invitation/IUserInvitationRepo';
 import { IUserProfileRepo } from 'src/types/user-profile/IUserProfileRepo';
+import { IEmailService } from 'src/services/resend/resend.service';
 import { HttpError } from 'src/api/errors/HttpError';
 
 export async function inviteUserProfile(params: {
@@ -9,7 +9,7 @@ export async function inviteUserProfile(params: {
   email: string
   userInvitationRepo: IUserInvitationRepo
   userProfileRepo: IUserProfileRepo
-  emailService: Resend
+  emailService: IEmailService
 }) {
   const { email, userInvitationRepo, userProfileRepo, emailService } = params;
 
@@ -41,19 +41,11 @@ export async function inviteUserProfile(params: {
   url.searchParams.set('email', email);
   url.searchParams.set('expireAt', expireAt.toISOString());
 
-  const emailResponse = await emailService.emails.send({
-    template: {
-      id: 'invite-to-join',
-      variables: {
-        URL: url.toString()
-      }
-    },
-    to: email 
+  await emailService.sendTemplate({
+    to: email,
+    templateId: 'invite-to-join',
+    variables: { URL: url.toString() }
   });
-
-  if (emailResponse.error) {
-    throw new HttpError(500, 'Failed to send email', { details: emailResponse.error.message });
-  }
 
   const newInvitation = await userInvitationRepo.createUserInvitation({ email, expireAt });
 
