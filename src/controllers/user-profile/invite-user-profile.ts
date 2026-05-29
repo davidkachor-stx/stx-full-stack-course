@@ -42,10 +42,13 @@ export async function inviteUserProfile(params: {
   url.searchParams.set('expireAt', expireAt.toISOString());
 
   const emailResponse = await emailService.emails.send({
-    from: process.env.RESEND_SENDER_EMAIL,
-    to: email,
-    subject: 'Invite to join',
-    text: `Please click the link below to join the app. Link expires in 24 hours.\n\n${url}`
+    template: {
+      id: 'invite-to-join',
+      variables: {
+        URL: url.toString()
+      }
+    },
+    to: email 
   });
 
   if (emailResponse.error) {

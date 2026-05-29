@@ -48,6 +48,11 @@ export async function acceptInvite(params: {
     throw new HttpError(400, 'Invalid signature');
   }
 
+  await userInvitationRepo.updateUserInvitation(
+    pendingInvitation.id,
+    { status: 'accepted' }
+  );
+
   return createUserProfileController({
     payload: {
       email: payload.email,
