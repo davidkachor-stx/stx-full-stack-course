@@ -5,7 +5,7 @@ export const UserInvitationSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   expireAt: z.coerce.date(),
-  status: z.enum(['pending', 'expired', 'revoked', 'accepted']),
+  status: z.enum(['pending', 'revoked', 'accepted']),
   createdAt: z.coerce.date().nullable(),
   updatedAt: z.coerce.date().nullable()
 });

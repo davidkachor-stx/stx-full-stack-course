@@ -52,7 +52,7 @@ export async function inviteUserProfile(params: {
   });
 
   if (emailResponse.error) {
-    throw new   HttpError(500, 'Failed to send email', { details: emailResponse.error.message });
+    throw new HttpError(500, 'Failed to send email', { details: emailResponse.error.message });
   }
 
   const newInvitation = await userInvitationRepo.createUserInvitation({ email, expireAt });

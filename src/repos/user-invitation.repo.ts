@@ -32,8 +32,7 @@ export function getUserInvitationRepo (db: NodePgDatabase): IUserInvitationRepo 
         .from(userInvitationTable)
         .where(or(
           eq(userInvitationTable.status, 'pending'),
-          eq(userInvitationTable.status, 'revoked'),
-          eq(userInvitationTable.status, 'expired')
+          eq(userInvitationTable.status, 'revoked')
         ))
         .orderBy(desc(userInvitationTable.createdAt));
 

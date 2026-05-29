@@ -50,7 +50,7 @@ export const userInvitationTable = pgTable('user_invitations', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
   email: varchar().notNull(),
   expireAt: timestamp().notNull(),
-  status: varchar({ enum: ['pending', 'expired', 'revoked', 'accepted'] })
+  status: varchar({ enum: ['pending', 'revoked', 'accepted'] })
     .notNull()
     .default('pending'),
   createdAt: timestamp().defaultNow(),

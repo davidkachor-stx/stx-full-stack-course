@@ -28,15 +28,11 @@ export async function acceptInvite(params: {
   const pendingInvitation = await userInvitationRepo.getPendingInvitation(payload.email);
 
   if (!pendingInvitation) {
-    throw new HttpError(404, 'Invitation not found or is expired');
+    throw new HttpError(404, 'Invitation not found');
   }
 
   if (pendingInvitation.expireAt < new Date()) {
-    await userInvitationRepo.updateUserInvitation(
-      pendingInvitation.id,
-      { status: 'expired' }
-    );
-    throw new HttpError(404, 'Invitation is expired');
+    throw new HttpError(400, 'Invitation is expired');
   }
 
   const signature = crypto.createHmac('sha256', process.env.SIGNATURE_KEY)
