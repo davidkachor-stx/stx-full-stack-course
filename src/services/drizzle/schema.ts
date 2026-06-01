@@ -72,15 +72,15 @@ export const postCommentsTable = pgTable('post_comments', {
 
 export const tagsTable = pgTable('tags', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
-  name: varchar({ length: 255 }).notNull(),
+  name: varchar({ length: 255 }).notNull().unique(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
 });
 
 export const tagsToPostsTable = pgTable('tags_to_posts', {
   id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
-  tagId: uuid('tag_id').references(() => tagsTable.id, { onDelete: 'cascade' }),
-  postId: uuid('post_id').references(() => postsTable.id),
+  tagId: uuid('tag_id').notNull().references(() => tagsTable.id, { onDelete: 'cascade' }),
+  postId: uuid('post_id').notNull().references(() => postsTable.id, { onDelete: 'cascade' }),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
 }, table => [

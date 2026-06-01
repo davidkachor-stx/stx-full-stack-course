@@ -78,6 +78,13 @@
       "when": 1780328723756,
       "tag": "0010_same_rocket_raccoon",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1780329974080,
+      "tag": "0011_sour_logan",
+      "breakpoints": true
     }
   ]
 }

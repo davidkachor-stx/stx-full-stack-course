@@ -1,4 +1,5 @@
 import { HttpError } from 'src/errors/HttpError';
+import { isUniqueViolation } from 'src/errors/isUniqueViolation';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
 import { ITagRepo } from 'src/types/tag/ITagRepo';
 import { PostModel } from 'src/types/posts/Post';
@@ -18,7 +19,7 @@ export async function assignTag(params: {
   try {
     return await params.postsRepo.assignTag(params.postId, params.tagId);
   } catch (error) {
-    if (typeof error === 'object' && error && 'code' in error && error.code === '23505') {
+    if (isUniqueViolation(error)) {
       throw new HttpError(409, 'Tag is already assigned to this post', error);
     }
     throw error;
