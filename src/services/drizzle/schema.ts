@@ -69,3 +69,21 @@ export const postCommentsTable = pgTable('post_comments', {
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
   isDeleted: boolean().notNull().default(false)
 });
+
+export const tagsTable = pgTable('tags', {
+  id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
+  name: varchar({ length: 255 }).notNull(),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+});
+
+export const tagsToPostsTable = pgTable('tags_to_posts', {
+  id: uuid().primaryKey().default(sql`uuid_generate_v4()`),
+  tagId: uuid('tag_id').references(() => tagsTable.id, { onDelete: 'cascade' }),
+  postId: uuid('post_id').references(() => postsTable.id),
+  createdAt: timestamp().defaultNow(),
+  updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
+}, table => [
+  index('tags_to_posts_tag_id_idx').on(table.tagId),
+  index('tags_to_posts_post_id_idx').on(table.postId)
+]);
