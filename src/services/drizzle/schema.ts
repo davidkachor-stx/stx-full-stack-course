@@ -1,4 +1,4 @@
-import { uuid, pgTable, varchar, timestamp, index, boolean } from 'drizzle-orm/pg-core';
+import { uuid, pgTable, varchar, timestamp, index, boolean, unique } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const userProfileTable = pgTable('userProfile', {
@@ -85,5 +85,6 @@ export const tagsToPostsTable = pgTable('tags_to_posts', {
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date())
 }, table => [
   index('tags_to_posts_tag_id_idx').on(table.tagId),
-  index('tags_to_posts_post_id_idx').on(table.postId)
+  index('tags_to_posts_post_id_idx').on(table.postId),
+  unique('tags_to_posts_tag_id_post_id_unique').on(table.tagId, table.postId)
 ]);

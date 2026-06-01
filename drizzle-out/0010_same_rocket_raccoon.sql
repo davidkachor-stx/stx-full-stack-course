@@ -1,0 +1,1 @@
+ALTER TABLE "tags_to_posts" ADD CONSTRAINT "tags_to_posts_tag_id_post_id_unique" UNIQUE("tag_id","post_id");

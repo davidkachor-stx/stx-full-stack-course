@@ -71,6 +71,13 @@
       "when": 1780327810239,
       "tag": "0009_solid_the_fallen",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1780328723756,
+      "tag": "0010_same_rocket_raccoon",
+      "breakpoints": true
     }
   ]
 }

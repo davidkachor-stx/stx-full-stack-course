@@ -1,5 +1,6 @@
 import { postsTable } from 'src/services/drizzle/schema';
 import { PostCommentModel, PostCommentSchema } from '../post-comment/PostComment';
+import { TagShortSchema } from '../tag/Tag';
 import { createSelectSchema } from 'drizzle-zod';
 import z from 'zod';
 
@@ -14,7 +15,8 @@ export const PostShortSchema = z.object({
     id: z.string().uuid(),
     firstName: z.string(),
     lastName: z.string()
-  })
+  }),
+  tags: z.array(TagShortSchema)
 });
 
 export const PostExtendedSchema = PostSchema.extend({ comments: PostCommentSchema.array() });

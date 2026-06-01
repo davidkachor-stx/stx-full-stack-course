@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { postCommentsTable, postsTable, userProfileTable } from 'src/services/drizzle/schema';
+import { postCommentsTable, postsTable, tagsTable, tagsToPostsTable, userProfileTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
 import { PostExtendedSchema, PostSchema, PostShortSchema, PostWithCommentsModel } from 'src/types/posts/Post';
+import { TagShortModel, TagsToPostSchema } from 'src/types/tag/Tag';
 import z from 'zod';
 
 export function getPostsRepo(db: NodePgDatabase): IPostRepo {
@@ -36,10 +37,11 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         title: postsTable.title,
         description: postsTable.description,
         createdAt: postsTable.createdAt,
-        commentsCount: count(postCommentsTable.id).as('commentsCount'),
+        commentsCount: countDistinct(postCommentsTable.id).as('commentsCount'),
         creatorId: sql<string>`${userProfileTable.id}`.as('creator_id'),
         creatorFirstName: sql<string>`${userProfileTable.firstName}`.as('creator_first_name'),
-        creatorLastName: sql<string>`${userProfileTable.lastName}`.as('creator_last_name')
+        creatorLastName: sql<string>`${userProfileTable.lastName}`.as('creator_last_name'),
+        tags: sql<TagShortModel[]>`coalesce(jsonb_agg(distinct jsonb_build_object('id', ${tagsTable.id}, 'name', ${tagsTable.name})) filter (where ${tagsTable.id} is not null), '[]')`.as('tags')
       })
         .from(postsTable)
         .leftJoin(postCommentsTable, and(
@@ -47,14 +49,16 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
           eq(postCommentsTable.isDeleted, false)
         ))
         .leftJoin(userProfileTable, eq(postsTable.userID, userProfileTable.id))
+        .leftJoin(tagsToPostsTable, eq(postsTable.id, tagsToPostsTable.postId))
+        .leftJoin(tagsTable, eq(tagsToPostsTable.tagId, tagsTable.id))
         .groupBy(
-          postsTable.id, 
-          userProfileTable.id, 
-          userProfileTable.firstName, 
+          postsTable.id,
+          userProfileTable.id,
+          userProfileTable.firstName,
           userProfileTable.lastName
         )
         .where(and(searchFilter, isNotNull(postsTable.userID), eq(postsTable.isDeleted, false)))
-        .having(minCommentsCountFilter(count(postCommentsTable.id)))
+        .having(minCommentsCountFilter(countDistinct(postCommentsTable.id)))
         .as('filtered_posts');
 
       const getTotalQuery = db.select({ total: count() })
@@ -67,7 +71,8 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         commentsCount: filteredPostsSubquery.commentsCount,
         creatorId: filteredPostsSubquery.creatorId,
         creatorFirstName: filteredPostsSubquery.creatorFirstName,
-        creatorLastName: filteredPostsSubquery.creatorLastName
+        creatorLastName: filteredPostsSubquery.creatorLastName,
+        tags: filteredPostsSubquery.tags
       })
         .from(filteredPostsSubquery)
         .orderBy(
@@ -149,6 +154,27 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .returning();
 
       return result.length > 0 ? PostSchema.parse(result[0]) : null;
+    },
+
+    async assignTag(postId, tagId) {
+      const result = await db
+        .insert(tagsToPostsTable)
+        .values({ postId, tagId })
+        .returning();
+
+      return TagsToPostSchema.parse(result[0]);
+    },
+
+    async unassignTag(postId, tagId) {
+      const result = await db
+        .delete(tagsToPostsTable)
+        .where(and(
+          eq(tagsToPostsTable.postId, postId),
+          eq(tagsToPostsTable.tagId, tagId)
+        ))
+        .returning();
+
+      return result.length > 0;
     }
   };
 }
