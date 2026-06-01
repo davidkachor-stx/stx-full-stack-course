@@ -1,7 +1,7 @@
-import { PostInsertModel } from 'src/types/posts/Post';
 import { z } from 'zod';
 
-export const InsertPostReqSchema: z.ZodType<PostInsertModel> = z.object({
+export const InsertPostReqSchema = z.object({
   title: z.string(),
-  description: z.string()
+  description: z.string(),
+  tagIds: z.array(z.string().uuid()).optional()
 });

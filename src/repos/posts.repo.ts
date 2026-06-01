@@ -1,4 +1,4 @@
-import { and, asc, count, countDistinct, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, desc, eq, exists, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable, tagsTable, tagsToPostsTable, userProfileTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -8,9 +8,19 @@ import z from 'zod';
 
 export function getPostsRepo(db: NodePgDatabase): IPostRepo {
   return {
-    async createPost(post) {
-      const newPost = await db.insert(postsTable).values(post).returning();
-      return PostSchema.parse(newPost[0]);
+    async createPost(post, tagIds) {
+      return db.transaction(async tx => {
+        const newPost = await tx.insert(postsTable).values(post).returning();
+        const created = PostSchema.parse(newPost[0]);
+
+        if (tagIds && tagIds.length > 0) {
+          await tx
+            .insert(tagsToPostsTable)
+            .values(tagIds.map(tagId => ({ postId: created.id, tagId })));
+        }
+
+        return created;
+      });
     },
 
     async getPosts() {
@@ -18,7 +28,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
       return list.map(post => PostSchema.parse(post));
     },
 
-    async getPostsPaginated({ limit, page, search, minCommentsCount }) {
+    async getPostsPaginated({ limit, page, search, minCommentsCount, tagIds }) {
       if (page < 1) {
         throw new Error('Page must be greater than 0');
       }
@@ -26,6 +36,19 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
 
       const searchFilter = search
         ? sql`similarity(${postsTable.title}, ${search}) > 0.1 or similarity(${postsTable.description}, ${search}) > 0.1`
+        : undefined;
+
+      // Filter to posts assigned at least one of the given tags. Kept as a
+      // correlated EXISTS so it doesn't restrict the tags aggregation below.
+      const tagsFilter = tagIds.length > 0
+        ? exists(
+          db.select({ exists: sql`1` })
+            .from(tagsToPostsTable)
+            .where(and(
+              eq(tagsToPostsTable.postId, postsTable.id),
+              inArray(tagsToPostsTable.tagId, tagIds)
+            ))
+        )
         : undefined;
 
       const minCommentsCountFilter = (column: any) => minCommentsCount > 0
@@ -57,7 +80,12 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
           userProfileTable.firstName,
           userProfileTable.lastName
         )
-        .where(and(searchFilter, isNotNull(postsTable.userID), eq(postsTable.isDeleted, false)))
+        .where(and(
+          searchFilter,
+          tagsFilter,
+          isNotNull(postsTable.userID),
+          eq(postsTable.isDeleted, false)
+        ))
         .having(minCommentsCountFilter(countDistinct(postCommentsTable.id)))
         .as('filtered_posts');
 

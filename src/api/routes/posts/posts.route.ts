@@ -19,7 +19,11 @@ const routes: FastifyPluginAsync = async function (f) {
         limit: z.coerce.number().int().positive(),
         page: z.coerce.number().int().positive(),
         search: z.string().optional(),
-        minCommentsCount: z.coerce.number().int().min(0).default(0)
+        minCommentsCount: z.coerce.number().int().min(0).default(0),
+        tagIds: z.preprocess(
+          value => value === undefined ? [] : Array.isArray(value) ? value : [value],
+          z.array(z.string().uuid())
+        )
       })
     }
   }, async req => {
@@ -28,7 +32,8 @@ const routes: FastifyPluginAsync = async function (f) {
       limit: req.query.limit,
       page: req.query.page,
       search: req.query.search,
-      minCommentsCount: req.query.minCommentsCount
+      minCommentsCount: req.query.minCommentsCount,
+      tagIds: req.query.tagIds
     });
     return posts;
   });
@@ -41,9 +46,11 @@ const routes: FastifyPluginAsync = async function (f) {
       body: InsertPostReqSchema
     }
   }, async req => {
+    const { tagIds, ...postData } = req.body;
     const post = await createPost({
       postsRepo: fastify.repos.postsRepo,
-      insertModel: { ...req.body, userID: req.user?.id }
+      insertModel: { ...postData, userID: req.user?.id },
+      tagIds
     });
     return post;
   });

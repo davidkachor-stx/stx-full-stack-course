@@ -2,13 +2,14 @@ import { PostModel, PostInsertModel, PostWithCommentsModel, PostPage } from './P
 import { TagModel, TagsToPostModel } from '../tag/Tag';
 
 export interface IPostRepo {
-  createPost(post: PostInsertModel): Promise<PostModel>;
+  createPost(post: PostInsertModel, tagIds?: TagModel['id'][]): Promise<PostModel>;
   getPosts(): Promise<PostModel[]>;
-  getPostsPaginated(params: { 
-    limit: number; 
+  getPostsPaginated(params: {
+    limit: number;
     page: number,
     search?: string
     minCommentsCount: number
+    tagIds: TagModel['id'][]
    }): Promise<PostPage>;
   getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | null>;
   updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
