@@ -6,6 +6,16 @@ import { TagSchema } from 'src/types/tag/Tag';
 
 export function getTagsRepo(db: NodePgDatabase): ITagRepo {
   return {
+    async getTags() {
+      const tags = await db.select().from(tagsTable).orderBy(tagsTable.name);
+      return tags.map(tag => TagSchema.parse(tag));
+    },
+
+    async getTagById(id) {
+      const tags = await db.select().from(tagsTable).where(eq(tagsTable.id, id));
+      return tags.length > 0 ? TagSchema.parse(tags[0]) : null;
+    },
+
     async createTag(data) {
       const tag = await db.insert(tagsTable).values(data).returning();
       return TagSchema.parse(tag[0]);
