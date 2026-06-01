@@ -13,10 +13,11 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         const newPost = await tx.insert(postsTable).values(post).returning();
         const created = PostSchema.parse(newPost[0]);
 
-        if (tagIds && tagIds.length > 0) {
+        const uniqueTagIds = [...new Set(tagIds)];
+        if (uniqueTagIds.length > 0) {
           await tx
             .insert(tagsToPostsTable)
-            .values(tagIds.map(tagId => ({ postId: created.id, tagId })));
+            .values(uniqueTagIds.map(tagId => ({ postId: created.id, tagId })));
         }
 
         return created;
