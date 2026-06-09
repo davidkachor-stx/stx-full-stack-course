@@ -3,25 +3,15 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable, tagsTable, tagsToPostsTable, userProfileTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
 import { PostExtendedSchema, PostSchema, PostShortSchema, PostWithCommentsModel } from 'src/types/posts/Post';
-import { TagShortModel, TagsToPostSchema } from 'src/types/tag/Tag';
+import { TagShortModel } from 'src/types/tag/Tag';
 import z from 'zod';
 
 export function getPostsRepo(db: NodePgDatabase): IPostRepo {
   return {
-    async createPost(post, tagIds) {
-      return db.transaction(async tx => {
-        const newPost = await tx.insert(postsTable).values(post).returning();
-        const created = PostSchema.parse(newPost[0]);
-
-        const uniqueTagIds = [...new Set(tagIds)];
-        if (uniqueTagIds.length > 0) {
-          await tx
-            .insert(tagsToPostsTable)
-            .values(uniqueTagIds.map(tagId => ({ postId: created.id, tagId })));
-        }
-
-        return created;
-      });
+    async createPost(post, tx) {
+      const client = tx ?? db;
+      const newPost = await client.insert(postsTable).values(post).returning();
+      return PostSchema.parse(newPost[0]);
     },
 
     async getPosts() {
@@ -183,27 +173,6 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .returning();
 
       return result.length > 0 ? PostSchema.parse(result[0]) : null;
-    },
-
-    async assignTag(postId, tagId) {
-      const result = await db
-        .insert(tagsToPostsTable)
-        .values({ postId, tagId })
-        .returning();
-
-      return TagsToPostSchema.parse(result[0]);
-    },
-
-    async unassignTag(postId, tagId) {
-      const result = await db
-        .delete(tagsToPostsTable)
-        .where(and(
-          eq(tagsToPostsTable.postId, postId),
-          eq(tagsToPostsTable.tagId, tagId)
-        ))
-        .returning();
-
-      return result.length > 0;
     }
   };
 }

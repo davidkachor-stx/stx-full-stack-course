@@ -20,7 +20,7 @@ const routes: FastifyPluginAsync = async function (f) {
     }
   }, async req => {
     return unassignTag({
-      postsRepo: fastify.repos.postsRepo,
+      tagsToPostsRepo: fastify.repos.tagsToPostsRepo,
       postId: req.params.postId,
       tagId: req.params.tagId
     });

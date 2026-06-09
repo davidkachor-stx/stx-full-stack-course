@@ -5,6 +5,7 @@ import { getPostCommentsRepo } from './post-comments.repo';
 import { getUserProfileRepo } from './user-profile.repo';
 import { getUserInvitationRepo } from './user-invitation.repo';
 import { getTagsRepo } from './tags.repo';
+import { getTagsToPostsRepo } from './tags-to-posts.repo';
 
 export function getRepos(db: NodePgDatabase) {
   return {
@@ -13,7 +14,8 @@ export function getRepos(db: NodePgDatabase) {
     postCommentsRepo: getPostCommentsRepo(db),
     userProfileRepo: getUserProfileRepo(db),
     userInvitationRepo: getUserInvitationRepo(db),
-    tagsRepo: getTagsRepo(db)
+    tagsRepo: getTagsRepo(db),
+    tagsToPostsRepo: getTagsToPostsRepo(db)
   };
 }
 

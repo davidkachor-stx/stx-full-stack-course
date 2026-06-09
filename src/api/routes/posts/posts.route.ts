@@ -49,6 +49,8 @@ const routes: FastifyPluginAsync = async function (f) {
     const { tagIds, ...postData } = req.body;
     const post = await createPost({
       postsRepo: fastify.repos.postsRepo,
+      tagsToPostsRepo: fastify.repos.tagsToPostsRepo,
+      transactionManager: fastify.transactionManager,
       insertModel: { ...postData, userID: req.user?.id },
       tagIds
     });

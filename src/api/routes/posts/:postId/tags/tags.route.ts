@@ -22,7 +22,7 @@ const routes: FastifyPluginAsync = async function (f) {
     }
   }, async req => {
     return assignTag({
-      postsRepo: fastify.repos.postsRepo,
+      tagsToPostsRepo: fastify.repos.tagsToPostsRepo,
       tagsRepo: fastify.repos.tagsRepo,
       postId: req.params.postId,
       tagId: req.body.tagId
