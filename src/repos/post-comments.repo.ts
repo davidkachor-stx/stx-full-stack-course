@@ -44,6 +44,14 @@ export function getPostCommentsRepo(db: NodePgDatabase): IPostCommentRepo {
         .where(and(eq(postCommentsTable.id, id), isNull(postCommentsTable.deletedAt)))
         .returning();
       return deletedComment.length > 0 ? PostCommentSchema.parse(deletedComment[0]) : null;
+    },
+
+    async deleteCommentsByUserId(userID, tx) {
+      const client = tx ?? db;
+      await client
+        .update(postCommentsTable)
+        .set({ deletedAt: new Date() })
+        .where(and(eq(postCommentsTable.userID, userID), isNull(postCommentsTable.deletedAt)));
     }
   };
 }

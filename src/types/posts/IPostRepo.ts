@@ -15,4 +15,5 @@ export interface IPostRepo {
   getPostById(id: PostModel['id']): Promise<PostWithCommentsModel | null>;
   updatePost(id: PostModel['id'], data: Partial<PostInsertModel>): Promise<PostModel | null>;
   deletePost(id: PostModel['id']): Promise<PostModel | null>;
+  deletePostsByUserId(userID: string, tx?: DbClient): Promise<void>;
 }

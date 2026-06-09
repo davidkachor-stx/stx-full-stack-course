@@ -173,6 +173,14 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .returning();
 
       return result.length > 0 ? PostSchema.parse(result[0]) : null;
+    },
+
+    async deletePostsByUserId(userID, tx) {
+      const client = tx ?? db;
+      await client
+        .update(postsTable)
+        .set({ deletedAt: new Date() })
+        .where(and(eq(postsTable.userID, userID), isNull(postsTable.deletedAt)));
     }
   };
 }

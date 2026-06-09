@@ -1,4 +1,4 @@
-import { count, eq, or, sql, asc, desc, SQL, AnyColumn } from 'drizzle-orm';
+import { and, count, eq, isNull, or, sql, asc, desc, SQL, AnyColumn } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { userProfileTable } from 'src/services/drizzle/schema';
 import { HttpError } from 'src/errors/HttpError';
@@ -43,7 +43,7 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
     async getUserProfileByID(id) {
       const user = await db.select()
         .from(userProfileTable)
-        .where(eq(userProfileTable.id, id))
+        .where(and(eq(userProfileTable.id, id), isNull(userProfileTable.deletedAt)))
         .limit(1);
 
       return user.length > 0
@@ -54,11 +54,23 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
     async getUserProfileByEmail(email) {
       const user = await db.select()
         .from(userProfileTable)
-        .where(eq(userProfileTable.email, email))
+        .where(and(eq(userProfileTable.email, email), isNull(userProfileTable.deletedAt)))
         .limit(1);
 
       return user.length > 0
         ? UserProfileSchema.parse(user[0])
+        : null;
+    },
+
+    async softDeleteUserProfile(id, tx) {
+      const client = tx ?? db;
+      const users = await client.update(userProfileTable)
+        .set({ deletedAt: new Date() })
+        .where(and(eq(userProfileTable.id, id), isNull(userProfileTable.deletedAt)))
+        .returning();
+
+      return users.length > 0
+        ? UserProfileSchema.parse(users[0])
         : null;
     },
 
@@ -73,16 +85,18 @@ export function getUserProfileRepo (db: NodePgDatabase): IUserProfileRepo {
 
       const orderBySQL = orderBy ? [transformSortToSQL(orderBy)] : [];
 
+      const whereFilter = and(isNull(userProfileTable.deletedAt), searchFilter);
+
       const [users, totalResult] = await Promise.all([
         db.select()
           .from(userProfileTable)
-          .where(searchFilter)
+          .where(whereFilter)
           .orderBy(...orderBySQL)
           .offset((page - 1) * pageSize)
           .limit(pageSize),
         db.select({ count: count() })
           .from(userProfileTable)
-          .where(searchFilter)
+          .where(whereFilter)
       ]);
 
       return {

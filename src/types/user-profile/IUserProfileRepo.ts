@@ -1,3 +1,4 @@
+import { DbClient } from '../ITransaction';
 import { UserProfileInsertSchema, UserProfilePage, UserProfileSchema, UserProfileSortParams } from './UserProfile';
 
 export interface IUserProfileRepo {
@@ -6,6 +7,7 @@ export interface IUserProfileRepo {
     id: string,
     payload: Partial<UserProfileInsertSchema>
   ): Promise<UserProfileSchema>,
+  softDeleteUserProfile(id: string, tx?: DbClient): Promise<UserProfileSchema | null>,
   getUserProfileByID(id: string): Promise<UserProfileSchema | null>,
   getUserProfileByEmail(email: string): Promise<UserProfileSchema | null>,
   getUserProfilesPaginated(params:{

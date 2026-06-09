@@ -1,3 +1,4 @@
+import { DbClient } from '../ITransaction';
 import { PostModel } from '../posts/Post';
 import { PostCommentInsertModel, PostCommentModel } from './PostComment';
 
@@ -10,4 +11,5 @@ export interface IPostCommentRepo {
     data: Partial<PostCommentInsertModel>
   ): Promise<PostCommentModel | null>;
   deleteComment(id: PostCommentModel['id']): Promise<PostCommentModel | null>;
+  deleteCommentsByUserId(userID: string, tx?: DbClient): Promise<void>;
 }
