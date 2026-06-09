@@ -1,4 +1,4 @@
-import { uuid, pgTable, varchar, timestamp, index, boolean, unique } from 'drizzle-orm/pg-core';
+import { uuid, pgTable, varchar, timestamp, index, unique } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const userProfileTable = pgTable('userProfile', {
@@ -10,7 +10,7 @@ export const userProfileTable = pgTable('userProfile', {
   status: varchar({ enum: ['active', 'inactive'] }).notNull().default('active'),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
-  isDeleted: boolean().notNull().default(false)
+  deletedAt: timestamp()
 }, table => [
   index('user_name_email_trgm_idx')
     .using(
@@ -36,7 +36,7 @@ export const postsTable = pgTable('posts', {
   description: varchar({ length: 255 }).notNull(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
-  isDeleted: boolean().notNull().default(false)
+  deletedAt: timestamp()
 }, table => [
   index('posts_title_trgm_idx')
     .using(
@@ -67,7 +67,7 @@ export const postCommentsTable = pgTable('post_comments', {
   text: varchar({ length: 300 }).notNull(),
   createdAt: timestamp().defaultNow(),
   updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
-  isDeleted: boolean().notNull().default(false)
+  deletedAt: timestamp()
 });
 
 export const tagsTable = pgTable('tags', {

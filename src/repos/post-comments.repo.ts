@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable } from 'src/services/drizzle/schema';
 import { IPostCommentRepo } from 'src/types/post-comment/IPostCommentRepo';
@@ -15,7 +15,7 @@ export function getPostCommentsRepo(db: NodePgDatabase): IPostCommentRepo {
       const comment = await db
         .select()
         .from(postCommentsTable)
-        .where(and(eq(postCommentsTable.id, commentId), eq(postCommentsTable.isDeleted, false)))
+        .where(and(eq(postCommentsTable.id, commentId), isNull(postCommentsTable.deletedAt)))
         .limit(1);
       return comment.length > 0 ? PostCommentSchema.parse(comment[0]) : null;
     },
@@ -24,7 +24,7 @@ export function getPostCommentsRepo(db: NodePgDatabase): IPostCommentRepo {
       const comments = await db
         .select()
         .from(postCommentsTable)
-        .where(and(eq(postCommentsTable.postId, postId), eq(postCommentsTable.isDeleted, false)));
+        .where(and(eq(postCommentsTable.postId, postId), isNull(postCommentsTable.deletedAt)));
       return comments.map(comment => PostCommentSchema.parse(comment));
     },
 
@@ -40,8 +40,8 @@ export function getPostCommentsRepo(db: NodePgDatabase): IPostCommentRepo {
     async deleteComment(id) {
       const deletedComment = await db
         .update(postCommentsTable)
-        .set({ isDeleted: true })
-        .where(and(eq(postCommentsTable.id, id), eq(postCommentsTable.isDeleted, false)))
+        .set({ deletedAt: new Date() })
+        .where(and(eq(postCommentsTable.id, id), isNull(postCommentsTable.deletedAt)))
         .returning();
       return deletedComment.length > 0 ? PostCommentSchema.parse(deletedComment[0]) : null;
     }

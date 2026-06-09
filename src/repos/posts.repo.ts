@@ -1,4 +1,4 @@
-import { and, asc, count, countDistinct, desc, eq, exists, gte, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, desc, eq, exists, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { postCommentsTable, postsTable, tagsTable, tagsToPostsTable, userProfileTable } from 'src/services/drizzle/schema';
 import { IPostRepo } from 'src/types/posts/IPostRepo';
@@ -15,7 +15,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     },
 
     async getPosts() {
-      const list = await db.select().from(postsTable).where(eq(postsTable.isDeleted, false));
+      const list = await db.select().from(postsTable).where(isNull(postsTable.deletedAt));
       return list.map(post => PostSchema.parse(post));
     },
 
@@ -60,7 +60,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .from(postsTable)
         .leftJoin(postCommentsTable, and(
           eq(postsTable.id, postCommentsTable.postId),
-          eq(postCommentsTable.isDeleted, false)
+          isNull(postCommentsTable.deletedAt)
         ))
         .leftJoin(userProfileTable, eq(postsTable.userID, userProfileTable.id))
         .leftJoin(tagsToPostsTable, eq(postsTable.id, tagsToPostsTable.postId))
@@ -75,7 +75,7 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
           searchFilter,
           tagsFilter,
           isNotNull(postsTable.userID),
-          eq(postsTable.isDeleted, false)
+          isNull(postsTable.deletedAt)
         ))
         .having(minCommentsCountFilter(countDistinct(postCommentsTable.id)))
         .as('filtered_posts');
@@ -131,9 +131,9 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
         .from(postsTable)
         .leftJoin(postCommentsTable, and(
           eq(postsTable.id, postCommentsTable.postId),
-          eq(postCommentsTable.isDeleted, false)
+          isNull(postCommentsTable.deletedAt)
         ))
-        .where(and(eq(postsTable.id, id), eq(postsTable.isDeleted, false)));
+        .where(and(eq(postsTable.id, id), isNull(postsTable.deletedAt)));
 
       const postsWithComments = result.reduce((acc, curr) => {
         const postId = curr.posts.id;
@@ -168,8 +168,8 @@ export function getPostsRepo(db: NodePgDatabase): IPostRepo {
     async deletePost(id) {
       const result = await db
         .update(postsTable)
-        .set({ isDeleted: true })
-        .where(and(eq(postsTable.id, id), eq(postsTable.isDeleted, false)))
+        .set({ deletedAt: new Date() })
+        .where(and(eq(postsTable.id, id), isNull(postsTable.deletedAt)))
         .returning();
 
       return result.length > 0 ? PostSchema.parse(result[0]) : null;

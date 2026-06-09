@@ -85,6 +85,13 @@
       "when": 1780329974080,
       "tag": "0011_sour_logan",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1780993736838,
+      "tag": "0012_jittery_doctor_doom",
+      "breakpoints": true
     }
   ]
 }
