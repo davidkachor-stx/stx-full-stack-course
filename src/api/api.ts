@@ -21,6 +21,8 @@ import { getDb, dbHealthCheck, getTransactionManager } from 'src/services/drizzl
 import { getAuthService } from 'src/services/supabase/supabase.service';
 import { getEmailService } from 'src/services/resend/resend.service';
 import { getSignatureService } from 'src/services/signature/signature.service';
+import { createRedisClient } from 'src/services/redis/redis.service';
+import { getRealtimePublisher } from 'src/services/realtime/realtime.service';
 
 async function run() {
   const server = fastify({
@@ -73,6 +75,15 @@ async function run() {
   server.decorate('authService', getAuthService());
   server.decorate('emailService', getEmailService());
   server.decorate('signatureService', getSignatureService());
+  // Entity-agnostic Redis publisher for real-time events. Fails fast (no
+  // offline queue) so a Redis outage degrades gracefully to "no realtime"
+  // instead of hanging mutations — see getRealtimePublisher.
+  const realtimeRedis = createRedisClient(undefined, {
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1
+  });
+  realtimeRedis.on('error', err => server.log.error(err, 'Realtime Redis error'));
+  server.decorate('realtime', getRealtimePublisher(realtimeRedis, server.log));
   server.decorate(
     'db',
     getDb({

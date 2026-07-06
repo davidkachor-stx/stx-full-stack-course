@@ -26,6 +26,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     const comment = await updateComment({
       postCommentsRepo: fastify.repos.postCommentsRepo,
+      realtime: fastify.realtime,
       id: req.params.commentId,
       updateModel: req.body
     });
@@ -49,6 +50,7 @@ const routes: FastifyPluginAsync = async function (f) {
   }, async req => {
     const comment = await deleteComment({
       postCommentsRepo: fastify.repos.postCommentsRepo,
+      realtime: fastify.realtime,
       id: req.params.commentId
     });
     return comment;

@@ -14,7 +14,11 @@ export const EnvSchema = z.object({
   SUPABASE_KEY: z.string(),
   RESEND_API_KEY: z.string(),
   RESEND_SENDER_EMAIL: z.string().email(),
-  SIGNATURE_KEY: z.string()
+  SIGNATURE_KEY: z.string(),
+  // Redis pub/sub broker + standalone WebSocket server.
+  // Read directly from process.env with in-code fallbacks, so optional here.
+  REDIS_URL: z.string().optional(),
+  WS_PORT: z.string().optional()
 });
 
 export type Env = z.infer<typeof EnvSchema>;

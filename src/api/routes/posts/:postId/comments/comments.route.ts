@@ -44,6 +44,7 @@ const routes: FastifyPluginAsync = async function (f) {
     });
     const comment = await createComment({
       postCommentsRepo: fastify.repos.postCommentsRepo,
+      realtime: fastify.realtime,
       insertModel: {
         postId: req.params.postId,
         text: req.body.text,
